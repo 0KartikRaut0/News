@@ -31,6 +31,11 @@ class NeoNews_Lang_Settings {
 		// Filter bloginfo name per language.
 		add_filter( 'bloginfo',            array( __CLASS__, 'filter_bloginfo' ), 10, 2 );
 		add_filter( 'option_blogname',     array( __CLASS__, 'filter_blogname' ) );
+
+		// Filter category/tag names at render time.
+		add_filter( 'get_term',            array( __CLASS__, 'filter_term_name_obj' ), 10, 2 );
+		add_filter( 'single_cat_title',    array( __CLASS__, 'filter_archive_title' ) );
+		add_filter( 'single_tag_title',    array( __CLASS__, 'filter_archive_title' ) );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -54,35 +59,94 @@ class NeoNews_Lang_Settings {
 	/* ------------------------------------------------------------------ */
 
 	public static function handle_save() {
-		if (
-			! isset( $_POST['nn_lang_save'] ) ||
-			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'nn_lang_save' )
-		) {
-			return;
+		$nonce = sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ?? '' ) );
+
+		// --- Logo / site name save ---
+		if ( isset( $_POST['nn_lang_save'] ) && wp_verify_nonce( $nonce, 'nn_lang_save' ) ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+			$langs = array_keys( NeoNews_Lang_Switcher::languages() );
+			foreach ( $langs as $code ) {
+				$logo_id = isset( $_POST[ 'nn_lang_logo_' . $code ] ) ? absint( $_POST[ 'nn_lang_logo_' . $code ] ) : 0;
+				update_option( 'nn_lang_logo_' . $code, $logo_id );
+				$name = isset( $_POST[ 'nn_lang_site_name_' . $code ] )
+					? sanitize_text_field( wp_unslash( $_POST[ 'nn_lang_site_name_' . $code ] ) ) : '';
+				update_option( 'nn_lang_site_name_' . $code, $name );
+			}
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE . '&saved=1' ) );
+			exit;
 		}
 
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
+		// --- Category translations save ---
+		if ( isset( $_POST['nn_lang_cats_save'] ) && wp_verify_nonce( $nonce, 'nn_lang_cats_save' ) ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+			$raw = isset( $_POST['nn_lang_category_translations'] )
+				? sanitize_textarea_field( wp_unslash( $_POST['nn_lang_category_translations'] ) ) : '';
+			update_option( 'nn_lang_category_translations', $raw );
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE . '&saved=1' ) );
+			exit;
 		}
+	}
 
-		$langs = array_keys( NeoNews_Lang_Switcher::languages() );
+	/* ------------------------------------------------------------------ */
+	/*  Category name translation                                          */
+	/* ------------------------------------------------------------------ */
 
-		foreach ( $langs as $code ) {
-			// Logo attachment ID.
-			$logo_id = isset( $_POST[ 'nn_lang_logo_' . $code ] )
-				? absint( $_POST[ 'nn_lang_logo_' . $code ] )
-				: 0;
-			update_option( 'nn_lang_logo_' . $code, $logo_id );
-
-			// Site name override.
-			$name = isset( $_POST[ 'nn_lang_site_name_' . $code ] )
-				? sanitize_text_field( wp_unslash( $_POST[ 'nn_lang_site_name_' . $code ] ) )
-				: '';
-			update_option( 'nn_lang_site_name_' . $code, $name );
+	/**
+	 * Parse the category translations textarea into a lookup array.
+	 * Format: slug|Hindi name|Marathi name  (one per line)
+	 *
+	 * Returns: [ 'slug' => [ 'hi' => '...', 'mr' => '...' ], ... ]
+	 */
+	public static function get_category_map() {
+		static $map = null;
+		if ( null !== $map ) {
+			return $map;
 		}
+		$map  = array();
+		$raw  = get_option( 'nn_lang_category_translations', '' );
+		$lines = preg_split( '/\r\n|\r|\n/', $raw );
+		foreach ( $lines as $line ) {
+			$line = trim( $line );
+			if ( empty( $line ) || '#' === $line[0] ) {
+				continue;
+			}
+			$parts = array_map( 'trim', explode( '|', $line ) );
+			if ( count( $parts ) < 3 ) {
+				continue;
+			}
+			$map[ strtolower( $parts[0] ) ] = array(
+				'hi' => $parts[1],
+				'mr' => $parts[2],
+			);
+		}
+		return $map;
+	}
 
-		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE . '&saved=1' ) );
-		exit;
+	/**
+	 * Filter term names at render time.
+	 */
+	public static function filter_term_name( $name, $term ) {
+		if ( is_admin() ) {
+			return $name;
+		}
+		$lang = NeoNews_Lang_Switcher::current();
+		if ( 'en' === $lang ) {
+			return $name;
+		}
+		$map = self::get_category_map();
+		$slug = is_object( $term ) ? $term->slug : strtolower( $name );
+		if ( isset( $map[ $slug ][ $lang ] ) && '' !== $map[ $slug ][ $lang ] ) {
+			return $map[ $slug ][ $lang ];
+		}
+		return $name;
+	}
+
+	private static function default_category_placeholder() {
+		return "# Format: english-slug|Hindi name|Marathi name\n# Example:\n# politics|राजनीति|राजकारण\n# sports|खेल|क्रीडा\n# technology|तकनीक|तंत्रज्ञान\n# entertainment|मनोरंजन|मनोरंजन\n# business|व्यापार|व्यवसाय\n# health|स्वास्थ्य|आरोग्य\n# world|दुनिया|जग\n# india|भारत|भारत";
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -223,6 +287,43 @@ JS;
 			</form>
 
 			<hr style="margin:30px 0 20px;">
+
+			<h2><?php esc_html_e( '📋 Navigation Menus per Language', 'neonews-lang' ); ?></h2>
+			<p class="description" style="max-width:600px;">
+				<?php esc_html_e( 'To show a different navigation menu in Hindi or Marathi:', 'neonews-lang' ); ?>
+			</p>
+			<ol style="max-width:600px;line-height:1.9;">
+				<li><?php printf( esc_html__( 'Go to %s and click "Create a new menu".', 'neonews-lang' ), '<a href="' . esc_url( admin_url( 'nav-menus.php' ) ) . '" target="_blank"><strong>Appearance → Menus</strong></a>' ); ?></li>
+				<li><?php esc_html_e( 'Name it e.g. "Main Menu - Hindi" and add your Hindi-labelled items.', 'neonews-lang' ); ?></li>
+				<li><?php esc_html_e( 'In "Display location" check "Primary Menu (Hindi)".', 'neonews-lang' ); ?></li>
+				<li><?php esc_html_e( 'Repeat for Marathi → assign to "Primary Menu (Marathi)".', 'neonews-lang' ); ?></li>
+				<li><?php esc_html_e( 'Save. When a visitor selects Hindi or Marathi, their menu is shown automatically.', 'neonews-lang' ); ?></li>
+			</ol>
+			<p>
+				<a href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>" class="button" target="_blank">
+					<?php esc_html_e( 'Open Appearance → Menus', 'neonews-lang' ); ?>
+				</a>
+			</p>
+
+			<hr style="margin:30px 0 20px;">
+
+			<h2><?php esc_html_e( '🏷️ Category Name Translations', 'neonews-lang' ); ?></h2>
+			<p class="description" style="max-width:600px;">
+				<?php esc_html_e( 'Translate category names shown in section headings and navigation. One per line in the format: english-slug|Hindi name|Marathi name', 'neonews-lang' ); ?>
+			</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE ) ); ?>">
+				<?php wp_nonce_field( 'nn_lang_cats_save' ); ?>
+				<input type="hidden" name="nn_lang_cats_save" value="1" />
+				<textarea name="nn_lang_category_translations" rows="10" class="large-text code" style="max-width:600px;font-size:13px;"><?php
+					echo esc_textarea( get_option( 'nn_lang_category_translations', self::default_category_placeholder() ) );
+				?></textarea>
+				<p class="description"><?php esc_html_e( 'Example: politics|राजनीति|राजकारण', 'neonews-lang' ); ?></p>
+				<p class="submit">
+					<input type="submit" class="button button-primary" value="<?php esc_attr_e( 'Save Category Translations', 'neonews-lang' ); ?>" />
+				</p>
+			</form>
+
+			<hr style="margin:30px 0 20px;">
 			<h2 style="font-size:14px;"><?php esc_html_e( 'Preview — current language switcher', 'neonews-lang' ); ?></h2>
 			<p><?php echo NeoNews_Lang_Switcher::render_switcher_html(); // phpcs:ignore ?></p>
 		</div>
@@ -237,6 +338,39 @@ JS;
 	/* ------------------------------------------------------------------ */
 	/*  Filter site name per language                                      */
 	/* ------------------------------------------------------------------ */
+
+	public static function filter_term_name_obj( $term, $taxonomy ) {
+		if ( is_admin() || ! is_object( $term ) || empty( $term->name ) ) {
+			return $term;
+		}
+		$lang = NeoNews_Lang_Switcher::current();
+		if ( 'en' === $lang ) {
+			return $term;
+		}
+		$map = self::get_category_map();
+		$slug = $term->slug ?? '';
+		if ( $slug && isset( $map[ $slug ][ $lang ] ) && '' !== $map[ $slug ][ $lang ] ) {
+			$term       = clone $term;
+			$term->name = $map[ $slug ][ $lang ];
+		}
+		return $term;
+	}
+
+	public static function filter_archive_title( $title ) {
+		if ( is_admin() ) {
+			return $title;
+		}
+		$lang = NeoNews_Lang_Switcher::current();
+		if ( 'en' === $lang ) {
+			return $title;
+		}
+		$map  = self::get_category_map();
+		$term = get_queried_object();
+		if ( $term && ! empty( $term->slug ) && isset( $map[ $term->slug ][ $lang ] ) ) {
+			return $map[ $term->slug ][ $lang ];
+		}
+		return $title;
+	}
 
 	public static function filter_bloginfo( $output, $show ) {
 		if ( 'name' !== $show ) {

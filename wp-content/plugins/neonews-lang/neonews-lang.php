@@ -20,6 +20,7 @@ define( 'NEONEWS_LANG_URL', plugin_dir_url( __FILE__ ) );
 
 require_once NEONEWS_LANG_DIR . 'includes/class-lang-switcher.php';
 require_once NEONEWS_LANG_DIR . 'includes/class-lang-translations.php';
+require_once NEONEWS_LANG_DIR . 'includes/class-lang-menu.php';
 require_once NEONEWS_LANG_DIR . 'includes/class-lang-settings.php';
 require_once NEONEWS_LANG_DIR . 'includes/class-lang-logo.php';
 
@@ -36,6 +37,7 @@ final class NeoNews_Lang {
 
 	private function __construct() {
 		NeoNews_Lang_Switcher::init();
+		NeoNews_Lang_Menu::init();
 		NeoNews_Lang_Settings::init();
 		NeoNews_Lang_Logo::init();
 	}
