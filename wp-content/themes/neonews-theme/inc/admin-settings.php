@@ -347,6 +347,20 @@ function neonews_render_guest_activity_page() {
     }
     ?>
 
+        <?php
+        // Debug info — helps confirm tracking is wired up.
+        $engagement_on = neonews_is_feature_enabled( 'show_engagement_bar' );
+        $likes_on      = neonews_is_feature_enabled( 'show_post_likes' );
+        ?>
+        <div style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:6px;padding:12px 16px;margin-bottom:16px;font-size:13px;">
+            <strong><?php esc_html_e( 'Tracking status', 'neonews' ); ?></strong><br>
+            <?php echo $engagement_on ? '✅' : '⚠️'; ?> <?php esc_html_e( 'Engagement bar', 'neonews' ); ?>: <strong><?php echo $engagement_on ? esc_html__( 'On', 'neonews' ) : esc_html__( 'Off', 'neonews' ); ?></strong> &nbsp;|&nbsp;
+            <?php echo $likes_on ? '✅' : '⚠️'; ?> <?php esc_html_e( 'Post likes', 'neonews' ); ?>: <strong><?php echo $likes_on ? esc_html__( 'On', 'neonews' ) : esc_html__( 'Off', 'neonews' ); ?></strong> &nbsp;|&nbsp;
+            👁 <?php esc_html_e( 'Guest view AJAX', 'neonews' ); ?>: <strong><?php echo function_exists( 'neonews_ajax_guest_view' ) ? esc_html__( 'Registered', 'neonews' ) : esc_html__( 'Missing', 'neonews' ); ?></strong> &nbsp;|&nbsp;
+            ❤️ <?php esc_html_e( 'Guest like AJAX', 'neonews' ); ?>: <strong><?php echo function_exists( 'neonews_ajax_guest_like' ) ? esc_html__( 'Registered', 'neonews' ) : esc_html__( 'Missing', 'neonews' ); ?></strong><br>
+            <span style="color:#888;font-size:11px;margin-top:4px;display:block;"><?php esc_html_e( 'Views track automatically on guest post visits. Likes track when a guest taps the like button. Open a post in a private/incognito window to test.', 'neonews' ); ?></span>
+        </div>
+
         <?php if ( empty( $log ) ) : ?>
             <p><?php esc_html_e( 'No guest activity recorded yet.', 'neonews' ); ?></p>
         <?php else : ?>

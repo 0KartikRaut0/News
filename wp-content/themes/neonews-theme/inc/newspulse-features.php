@@ -587,35 +587,57 @@ function neonews_ajax_guest_like() {
 add_action( 'wp_ajax_nopriv_neonews_guest_like', 'neonews_ajax_guest_like' );
 
 /**
- * Track guest post view — called server-side on singular post load (no AJAX needed).
+ * Inject a tiny fire-and-forget JS snippet on guest post views to track activity via AJAX.
+ * Using AJAX (not server-side) so it bypasses page caches and headers-already-sent issues.
  */
-function neonews_track_guest_view() {
+function neonews_inject_guest_view_tracker() {
     if ( is_user_logged_in() || ! is_singular( 'post' ) ) {
         return;
     }
-
     $post_id = get_the_ID();
     if ( ! $post_id ) {
         return;
     }
+    // Use sessionStorage so we only track once per browser session per post.
+    $ajax_url = esc_url( admin_url( 'admin-ajax.php' ) );
+    $nonce    = wp_create_nonce( 'neonews_nonce' );
+    echo "<script>
+(function(){
+    var key='nn_gv_" . (int) $post_id . "';
+    if(sessionStorage.getItem(key)){return;}
+    sessionStorage.setItem(key,'1');
+    var fd=new FormData();
+    fd.append('action','neonews_guest_view');
+    fd.append('nonce','" . esc_js( $nonce ) . "');
+    fd.append('post_id','" . (int) $post_id . "');
+    fetch('" . $ajax_url . "',{method:'POST',body:fd,credentials:'same-origin'}).catch(function(){});
+})();
+</script>\n";
+}
+add_action( 'wp_footer', 'neonews_inject_guest_view_tracker', 20 );
 
-    // Cookie dedup: one view per post per browser session.
-    $cookie_key = 'nn_gv_' . $post_id;
-    if ( ! empty( $_COOKIE[ $cookie_key ] ) ) {
-        return;
+/**
+ * AJAX handler: record a guest post view.
+ */
+function neonews_ajax_guest_view() {
+    if ( ! check_ajax_referer( 'neonews_nonce', 'nonce', false ) ) {
+        wp_send_json_error( array( 'e' => 'nonce' ) );
     }
-    // Set cookie for 30 minutes.
-    setcookie( $cookie_key, '1', time() + 1800, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
+
+    $post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+    if ( ! $post_id || 'post' !== get_post_type( $post_id ) ) {
+        wp_send_json_error( array( 'e' => 'post' ) );
+    }
 
     $ip_raw  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
     $ip_hash = substr( hash( 'sha256', $ip_raw . wp_salt( 'auth' ) ), 0, 12 );
 
-    // Deduplicate: same ip_hash + same post within 30 min.
     $log = get_option( 'neonews_guest_activity', array() );
     if ( ! is_array( $log ) ) {
         $log = array();
     }
 
+    // Deduplicate: same ip_hash + same post within 30 minutes.
     $now = time();
     foreach ( $log as $entry ) {
         if (
@@ -625,7 +647,7 @@ function neonews_track_guest_view() {
             && $entry['ip'] === $ip_hash
             && ( $now - (int) $entry['time'] ) < 1800
         ) {
-            return;
+            wp_send_json_success( array( 'dup' => true ) );
         }
     }
 
@@ -638,8 +660,10 @@ function neonews_track_guest_view() {
     ) );
     $log = array_slice( $log, 0, 1000 );
     update_option( 'neonews_guest_activity', $log, false );
+
+    wp_send_json_success();
 }
-add_action( 'wp', 'neonews_track_guest_view' );
+add_action( 'wp_ajax_nopriv_neonews_guest_view', 'neonews_ajax_guest_view' );
 
 /**
  * Track share click.
