@@ -18,8 +18,9 @@ define( 'NEONEWS_LANG_VERSION', '1.0.0' );
 define( 'NEONEWS_LANG_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NEONEWS_LANG_URL', plugin_dir_url( __FILE__ ) );
 
-require_once NEONEWS_LANG_DIR . 'includes/class-lang-settings.php';
 require_once NEONEWS_LANG_DIR . 'includes/class-lang-switcher.php';
+require_once NEONEWS_LANG_DIR . 'includes/class-lang-translations.php';
+require_once NEONEWS_LANG_DIR . 'includes/class-lang-settings.php';
 require_once NEONEWS_LANG_DIR . 'includes/class-lang-logo.php';
 
 final class NeoNews_Lang {
@@ -34,8 +35,10 @@ final class NeoNews_Lang {
 	}
 
 	private function __construct() {
-		NeoNews_Lang_Settings::init();
 		NeoNews_Lang_Switcher::init();
+		// Translations must load after switcher (needs current lang) but before any output.
+		add_action( 'init', array( 'NeoNews_Lang_Translations', 'init' ), 5 );
+		NeoNews_Lang_Settings::init();
 		NeoNews_Lang_Logo::init();
 	}
 }

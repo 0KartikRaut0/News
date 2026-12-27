@@ -62,6 +62,9 @@ class NeoNews_Lang_Switcher {
 
 		// Add lang attribute to <html>.
 		add_filter( 'language_attributes', array( __CLASS__, 'filter_lang_attr' ) );
+
+		// Add Devanagari font hint in <head> for Hindi/Marathi.
+		add_action( 'wp_head', array( __CLASS__, 'inject_font_hint' ), 2 );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -206,6 +209,22 @@ class NeoNews_Lang_Switcher {
 		})();
 		</script>
 		<?php
+	}
+
+	/* ------------------------------------------------------------------ */
+	/*  Devanagari font hint                                              */
+	/* ------------------------------------------------------------------ */
+
+	public static function inject_font_hint() {
+		$lang = self::current();
+		if ( ! in_array( $lang, array( 'hi', 'mr' ), true ) ) {
+			return;
+		}
+		// Load Noto Sans Devanagari from Google Fonts for proper Hindi/Marathi rendering.
+		echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
+		echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+		echo '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">' . "\n";
+		echo '<style>body,h1,h2,h3,h4,h5,h6,p,a,span,button,input,select,textarea{font-family:"Noto Sans Devanagari",sans-serif!important;}</style>' . "\n";
 	}
 
 	/* ------------------------------------------------------------------ */
