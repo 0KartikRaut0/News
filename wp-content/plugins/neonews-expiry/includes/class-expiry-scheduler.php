@@ -86,43 +86,33 @@ class NeoNews_Expiry_Scheduler {
 
 						<div style="font-size:4rem;margin-bottom:1rem;" aria-hidden="true">🗞️</div>
 
-						<h1 style="font-size:2rem;margin-bottom:0.75rem;">
+						<h1 style="font-size:2rem;margin-bottom:1.25rem;">
 							<?php esc_html_e( 'This news is no longer available', 'neonews-expiry' ); ?>
 						</h1>
 
-						<p style="color:var(--nn-text-secondary,#666);margin-bottom:0.5rem;max-width:520px;margin-left:auto;margin-right:auto;font-size:1.05rem;">
-							<?php
-							printf(
-								/* translators: %s: site name */
-								esc_html__( 'The news article you are looking for has been removed from %s.', 'neonews-expiry' ),
-								'<strong>' . esc_html( $site_name ) . '</strong>'
-							);
-							?>
-						</p>
+						<?php
+						// Build one natural sentence: "This news was removed by John from NeoNews Daily on December 25, 2026."
+						$parts_by   = $removed_by  ? '<strong>' . esc_html( $removed_by )  . '</strong>' : '';
+						$parts_site = '<strong>' . esc_html( $site_name ) . '</strong>';
+						$parts_date = $removed_fmt ? '<strong>' . esc_html( $removed_fmt ) . '</strong>' : '';
 
-						<?php if ( $removed_fmt || $removed_by ) : ?>
-						<p style="color:var(--nn-text-secondary,#999);font-size:0.9rem;margin-bottom:2rem;line-height:1.8;">
-							<?php if ( $removed_fmt ) : ?>
-								<?php
-								printf(
-									/* translators: %s: removal date */
-									esc_html__( 'Removed on: %s', 'neonews-expiry' ),
-									'<strong>' . esc_html( $removed_fmt ) . '</strong>'
-								);
-								?>
-								<br>
-							<?php endif; ?>
-							<?php if ( $removed_by ) : ?>
-								<?php
-								printf(
-									/* translators: %s: name of person/team who removed */
-									esc_html__( 'Removed by: %s', 'neonews-expiry' ),
-									'<strong>' . esc_html( $removed_by ) . '</strong>'
-								);
-								?>
-							<?php endif; ?>
+						if ( $parts_by && $parts_date ) {
+							/* translators: 1: remover name, 2: site name, 3: date */
+							$sentence = sprintf( __( 'This news was removed by %1$s from %2$s on %3$s.', 'neonews-expiry' ), $parts_by, $parts_site, $parts_date );
+						} elseif ( $parts_by ) {
+							/* translators: 1: remover name, 2: site name */
+							$sentence = sprintf( __( 'This news was removed by %1$s from %2$s.', 'neonews-expiry' ), $parts_by, $parts_site );
+						} elseif ( $parts_date ) {
+							/* translators: 1: site name, 2: date */
+							$sentence = sprintf( __( 'This news was removed from %1$s on %2$s.', 'neonews-expiry' ), $parts_site, $parts_date );
+						} else {
+							/* translators: %s: site name */
+							$sentence = sprintf( __( 'This news was removed from %s.', 'neonews-expiry' ), $parts_site );
+						}
+						?>
+						<p style="color:var(--nn-text-secondary,#555);margin-bottom:2rem;max-width:560px;margin-left:auto;margin-right:auto;font-size:1.05rem;line-height:1.7;">
+							<?php echo wp_kses( $sentence, array( 'strong' => array() ) ); ?>
 						</p>
-						<?php endif; ?>
 
 						<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nn-btn nn-btn-primary" style="margin-right:0.5rem;">
 							<?php esc_html_e( '← Back to Homepage', 'neonews-expiry' ); ?>
@@ -179,13 +169,19 @@ class NeoNews_Expiry_Scheduler {
 				echo '<div style="max-width:600px;margin:80px auto;text-align:center;font-family:sans-serif;">';
 				echo '<div style="font-size:3rem;">🗞️</div>';
 				echo '<h1>' . esc_html__( 'This news is no longer available', 'neonews-expiry' ) . '</h1>';
-				echo '<p>' . sprintf( esc_html__( 'The article you are looking for has been removed from %s.', 'neonews-expiry' ), '<strong>' . esc_html( $site_name ) . '</strong>' ) . '</p>';
-				if ( $removed_fmt ) {
-					echo '<p><small>' . sprintf( esc_html__( 'Removed on: %s', 'neonews-expiry' ), '<strong>' . esc_html( $removed_fmt ) . '</strong>' ) . '</small></p>';
+				$fb_by   = $removed_by  ? '<strong>' . esc_html( $removed_by )  . '</strong>' : '';
+				$fb_site = '<strong>' . esc_html( $site_name ) . '</strong>';
+				$fb_date = $removed_fmt ? '<strong>' . esc_html( $removed_fmt ) . '</strong>' : '';
+				if ( $fb_by && $fb_date ) {
+					$fb_sentence = sprintf( __( 'This news was removed by %1$s from %2$s on %3$s.', 'neonews-expiry' ), $fb_by, $fb_site, $fb_date );
+				} elseif ( $fb_by ) {
+					$fb_sentence = sprintf( __( 'This news was removed by %1$s from %2$s.', 'neonews-expiry' ), $fb_by, $fb_site );
+				} elseif ( $fb_date ) {
+					$fb_sentence = sprintf( __( 'This news was removed from %1$s on %2$s.', 'neonews-expiry' ), $fb_site, $fb_date );
+				} else {
+					$fb_sentence = sprintf( __( 'This news was removed from %s.', 'neonews-expiry' ), $fb_site );
 				}
-				if ( $removed_by ) {
-					echo '<p><small>' . sprintf( esc_html__( 'Removed by: %s', 'neonews-expiry' ), '<strong>' . esc_html( $removed_by ) . '</strong>' ) . '</small></p>';
-				}
+				echo '<p>' . wp_kses( $fb_sentence, array( 'strong' => array() ) ) . '</p>';
 				echo '<p><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( '← Back to Homepage', 'neonews-expiry' ) . '</a></p>';
 				echo '</div></body></html>';
 			}

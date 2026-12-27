@@ -94,6 +94,8 @@ class NeoNews_Expiry_Admin {
 		foreach ( $post_ids as $post_id ) {
 			switch ( $action ) {
 				case 'restore':
+					// Log restore before clearing meta (meta needed for snapshot).
+					NeoNews_Expiry_Log::write( $post_id, 'restored', get_current_user_id() );
 					// Re-publish the post and clear all expiry meta.
 					wp_update_post( array(
 						'ID'          => $post_id,
@@ -101,7 +103,9 @@ class NeoNews_Expiry_Admin {
 					) );
 					delete_post_meta( $post_id, NeoNews_Expiry_Meta::META_DATE );
 					delete_post_meta( $post_id, NeoNews_Expiry_Meta::META_ACTION );
+					delete_post_meta( $post_id, NeoNews_Expiry_Meta::META_SET_BY );
 					delete_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE );
+					delete_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE_BY );
 					NeoNews_Expiry_Scheduler::unschedule( $post_id );
 					break;
 

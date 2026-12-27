@@ -137,7 +137,7 @@ class NeoNews_Expiry_Log {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * @param array $args  page, per_page, search, event_type, orderby, order.
+	 * @param array $args  page, per_page, search, event_type, date_from, date_to, orderby, order.
 	 * @return array{ rows: array, total: int }
 	 */
 	public static function get_rows( array $args = array() ) {
@@ -148,6 +148,8 @@ class NeoNews_Expiry_Log {
 			'per_page'   => 25,
 			'search'     => '',
 			'event_type' => '',
+			'date_from'  => '',
+			'date_to'    => '',
 			'orderby'    => 'event_date',
 			'order'      => 'DESC',
 		);
@@ -166,6 +168,18 @@ class NeoNews_Expiry_Log {
 		if ( $args['event_type'] ) {
 			$where[]   = 'event_type = %s';
 			$prepare[] = $args['event_type'];
+		}
+
+		// Date range — convert site-local midnight to UTC timestamp.
+		if ( $args['date_from'] ) {
+			$ts_from   = strtotime( get_gmt_from_date( $args['date_from'] . ' 00:00:00' ) );
+			$where[]   = 'event_date >= %d';
+			$prepare[] = $ts_from;
+		}
+		if ( $args['date_to'] ) {
+			$ts_to     = strtotime( get_gmt_from_date( $args['date_to'] . ' 23:59:59' ) );
+			$where[]   = 'event_date <= %d';
+			$prepare[] = $ts_to;
 		}
 
 		$where_sql = implode( ' AND ', $where );
@@ -217,6 +231,8 @@ class NeoNews_Expiry_Log {
 
 		$search     = isset( $_GET['s'] )          ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
 		$event_type = isset( $_GET['event_type'] ) ? sanitize_key( $_GET['event_type'] ) : '';
+		$date_from  = isset( $_GET['date_from'] )  ? sanitize_text_field( wp_unslash( $_GET['date_from'] ) ) : '';
+		$date_to    = isset( $_GET['date_to'] )    ? sanitize_text_field( wp_unslash( $_GET['date_to'] ) ) : '';
 		$paged      = max( 1, (int) ( $_GET['paged'] ?? 1 ) );
 		$per_page   = 25;
 
@@ -225,6 +241,8 @@ class NeoNews_Expiry_Log {
 			'per_page'   => $per_page,
 			'search'     => $search,
 			'event_type' => $event_type,
+			'date_from'  => $date_from,
+			'date_to'    => $date_to,
 		) );
 
 		$rows       = $result['rows'];
@@ -238,16 +256,19 @@ class NeoNews_Expiry_Log {
 			'unpublish' => __( 'Unpublished', 'neonews-expiry' ),
 			'trash'     => __( 'Trashed',     'neonews-expiry' ),
 			'deleted'   => __( 'Deleted',     'neonews-expiry' ),
+			'restored'  => __( 'Restored',    'neonews-expiry' ),
 		);
 		$event_colors = array(
 			'unpublish' => '#664d03',
 			'trash'     => '#842029',
 			'deleted'   => '#58151c',
+			'restored'  => '#0a3622',
 		);
 		$event_bg = array(
 			'unpublish' => '#fff3cd',
 			'trash'     => '#f8d7da',
 			'deleted'   => '#f1aeb5',
+			'restored'  => '#d1e7dd',
 		);
 		?>
 		<div class="wrap nn-expiry-log-page">
@@ -255,26 +276,36 @@ class NeoNews_Expiry_Log {
 			<p class="description"><?php esc_html_e( 'A permanent record of every post that has been expired or deleted through the Post Expiry system.', 'neonews-expiry' ); ?></p>
 
 			<!-- Filters -->
-			<form method="get" style="margin:16px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+			<form method="get" style="margin:16px 0 0;">
 				<input type="hidden" name="page" value="nn-expiry-log" />
-				<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>"
-					placeholder="<?php esc_attr_e( 'Search title, author, category…', 'neonews-expiry' ); ?>"
-					style="min-width:220px;" />
-				<select name="event_type">
-					<option value=""><?php esc_html_e( 'All event types', 'neonews-expiry' ); ?></option>
-					<?php foreach ( $event_labels as $val => $label ) : ?>
-					<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $event_type, $val ); ?>>
-						<?php echo esc_html( $label ); ?>
-					</option>
-					<?php endforeach; ?>
-				</select>
-				<button type="submit" class="button"><?php esc_html_e( 'Filter', 'neonews-expiry' ); ?></button>
-				<?php if ( $search || $event_type ) : ?>
-				<a href="<?php echo esc_url( $base_url ); ?>" class="button"><?php esc_html_e( 'Reset', 'neonews-expiry' ); ?></a>
-				<?php endif; ?>
-				<span style="margin-left:auto;color:#646970;font-size:13px;">
-					<?php printf( esc_html( _n( '%d record', '%d records', $total, 'neonews-expiry' ) ), (int) $total ); ?>
-				</span>
+				<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+					<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>"
+						placeholder="<?php esc_attr_e( 'Search title, author, category…', 'neonews-expiry' ); ?>"
+						style="min-width:220px;" />
+					<select name="event_type">
+						<option value=""><?php esc_html_e( 'All event types', 'neonews-expiry' ); ?></option>
+						<?php foreach ( $event_labels as $val => $label ) : ?>
+						<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $event_type, $val ); ?>>
+							<?php echo esc_html( $label ); ?>
+						</option>
+						<?php endforeach; ?>
+					</select>
+					<span style="color:#646970;font-size:13px;"><?php esc_html_e( 'Date range:', 'neonews-expiry' ); ?></span>
+					<input type="date" name="date_from" value="<?php echo esc_attr( $date_from ); ?>"
+						title="<?php esc_attr_e( 'From date', 'neonews-expiry' ); ?>"
+						style="width:140px;" />
+					<span style="color:#646970;">—</span>
+					<input type="date" name="date_to" value="<?php echo esc_attr( $date_to ); ?>"
+						title="<?php esc_attr_e( 'To date', 'neonews-expiry' ); ?>"
+						style="width:140px;" />
+					<button type="submit" class="button"><?php esc_html_e( 'Filter', 'neonews-expiry' ); ?></button>
+					<?php if ( $search || $event_type || $date_from || $date_to ) : ?>
+					<a href="<?php echo esc_url( $base_url ); ?>" class="button"><?php esc_html_e( 'Reset', 'neonews-expiry' ); ?></a>
+					<?php endif; ?>
+					<span style="margin-left:auto;color:#646970;font-size:13px;">
+						<?php printf( esc_html( _n( '%d record', '%d records', $total, 'neonews-expiry' ) ), (int) $total ); ?>
+					</span>
+				</div>
 			</form>
 
 			<?php if ( empty( $rows ) ) : ?>
@@ -353,6 +384,8 @@ class NeoNews_Expiry_Log {
 				);
 				if ( $search )     $paginate_args['base'] = add_query_arg( 's', urlencode( $search ), $paginate_args['base'] );
 				if ( $event_type ) $paginate_args['base'] = add_query_arg( 'event_type', $event_type, $paginate_args['base'] );
+				if ( $date_from )  $paginate_args['base'] = add_query_arg( 'date_from', $date_from, $paginate_args['base'] );
+				if ( $date_to )    $paginate_args['base'] = add_query_arg( 'date_to', $date_to, $paginate_args['base'] );
 			?>
 			<div class="tablenav bottom" style="margin-top:8px;">
 				<div class="tablenav-pages">
