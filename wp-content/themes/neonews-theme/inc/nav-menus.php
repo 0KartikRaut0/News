@@ -82,49 +82,50 @@ function neonews_get_or_create_primary_menu() {
 /**
  * @param int $menu_id Menu ID.
  */
-function neonews_sync_exclusive_nav_item( $menu_id ) {
-    // If the nav link has been disabled from Master Control, remove it and bail.
-    $show = true;
-    if ( function_exists( 'NeoNews_Membership' ) || class_exists( 'NeoNews_Membership' ) ) {
-        $show = (bool) NeoNews_Membership::get_settings( 'show_exclusive_nav_link' );
-    }
-    if ( ! $show ) {
-        // Remove the item if it already exists in this menu.
-        $page_id = function_exists( 'neonews_membership_get_exclusive_page_id' ) ? neonews_membership_get_exclusive_page_id() : 0;
-        if ( $page_id ) {
-            $existing_id = neonews_find_nav_item_by_page( $menu_id, $page_id );
-            if ( $existing_id ) {
-                wp_delete_post( $existing_id, true );
-            }
+if ( ! function_exists( 'neonews_sync_exclusive_nav_item' ) ) {
+    function neonews_sync_exclusive_nav_item( $menu_id ) {
+        // If the nav link has been disabled from Master Control, remove it and bail.
+        $show = true;
+        if ( function_exists( 'NeoNews_Membership' ) || class_exists( 'NeoNews_Membership' ) ) {
+            $show = (bool) NeoNews_Membership::get_settings( 'show_exclusive_nav_link' );
         }
-        return;
-    }
+        if ( ! $show ) {
+            $page_id = function_exists( 'neonews_membership_get_exclusive_page_id' ) ? neonews_membership_get_exclusive_page_id() : 0;
+            if ( $page_id ) {
+                $existing_id = neonews_find_nav_item_by_page( $menu_id, $page_id );
+                if ( $existing_id ) {
+                    wp_delete_post( $existing_id, true );
+                }
+            }
+            return;
+        }
 
-    $page_id = 0;
-    if ( function_exists( 'neonews_membership_get_exclusive_page_id' ) ) {
-        $page_id = neonews_membership_get_exclusive_page_id();
-    }
-    if ( ! $page_id && function_exists( 'neonews_membership_ensure_exclusive_page' ) ) {
-        $page_id = neonews_membership_ensure_exclusive_page();
-    }
-    if ( ! $page_id ) {
-        return;
-    }
+        $page_id = 0;
+        if ( function_exists( 'neonews_membership_get_exclusive_page_id' ) ) {
+            $page_id = neonews_membership_get_exclusive_page_id();
+        }
+        if ( ! $page_id && function_exists( 'neonews_membership_ensure_exclusive_page' ) ) {
+            $page_id = neonews_membership_ensure_exclusive_page();
+        }
+        if ( ! $page_id ) {
+            return;
+        }
 
-    $existing_id = neonews_find_nav_item_by_page( $menu_id, $page_id );
-    $position    = neonews_get_nav_insert_position_after_home( $menu_id );
+        $existing_id = neonews_find_nav_item_by_page( $menu_id, $page_id );
+        $position    = neonews_get_nav_insert_position_after_home( $menu_id );
 
-    $args = array(
-        'menu-item-title'     => neonews_get_exclusive_nav_label(),
-        'menu-item-object'    => 'page',
-        'menu-item-object-id' => $page_id,
-        'menu-item-type'      => 'post_type',
-        'menu-item-status'    => 'publish',
-        'menu-item-position'  => $position,
-        'menu-item-classes'   => 'nn-nav-exclusive nn-nav-premium-item',
-    );
+        $args = array(
+            'menu-item-title'     => neonews_get_exclusive_nav_label(),
+            'menu-item-object'    => 'page',
+            'menu-item-object-id' => $page_id,
+            'menu-item-type'      => 'post_type',
+            'menu-item-status'    => 'publish',
+            'menu-item-position'  => $position,
+            'menu-item-classes'   => 'nn-nav-exclusive nn-nav-premium-item',
+        );
 
-    wp_update_nav_menu_item( $menu_id, $existing_id ? $existing_id : 0, $args );
+        wp_update_nav_menu_item( $menu_id, $existing_id ? $existing_id : 0, $args );
+    }
 }
 
 /**
