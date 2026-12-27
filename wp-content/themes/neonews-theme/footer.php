@@ -128,7 +128,7 @@ if ( empty( $copyright ) && ! empty( $settings['footer_copyright'] ) ) {
 
 <?php wp_footer(); ?>
 
-<?php if ( ! is_admin() ) : ?>
+<?php if ( ! is_admin() && ( ! class_exists( 'NeoNews_Lang_Settings' ) || NeoNews_Lang_Settings::google_translate_enabled() ) ) : ?>
 <!-- ═══════════════════════════════════════════════════
      Google Translate — hidden widget
      Buttons in the topbar call nnSwitchLang(code, gtCode)

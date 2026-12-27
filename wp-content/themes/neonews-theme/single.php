@@ -29,8 +29,7 @@ get_header();
                     </a>
                 <?php endif; ?>
 
-                <?php $nn_protect = ! neonews_is_feature_enabled( 'translate_post_content' ); ?>
-                <h1 class="nn-single-title"<?php echo $nn_protect ? ' translate="no"' : ''; ?>><?php the_title(); ?></h1>
+                <h1 class="nn-single-title"><?php the_title(); ?></h1>
 
                 <div class="nn-single-meta">
                     <div class="nn-single-author">
@@ -97,10 +96,6 @@ get_header();
 
             <?php do_action( 'neonews_single_before_content' ); ?>
 
-            <?php if ( $nn_protect ) : ?>
-            <div class="nn-article-body-wrap" translate="no">
-            <?php endif; ?>
-
             <div class="nn-single-content">
                 <?php
                 the_content();
@@ -125,9 +120,6 @@ get_header();
                 </div>
             <?php endif; ?>
 
-            <?php if ( $nn_protect ) : ?>
-            </div><!-- /.nn-article-body-wrap translate="no" -->
-            <?php endif; ?>
 
             <?php neonews_ad_zone( 'ad-single', __( 'In-article sponsor — Single post placement', 'neonews' ) ); ?>
 

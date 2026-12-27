@@ -570,6 +570,22 @@ function neonews_admin_tab_homepage( $settings ) {
 function neonews_admin_tab_header( $settings ) {
     ?>
     <h2><?php esc_html_e( 'Header & navigation', 'neonews' ); ?></h2>
+
+    <?php if ( class_exists( 'NeoNews_Lang_Settings' ) ) : ?>
+    <div style="background:#f0f6ff;border:1px solid #c5d9f7;border-radius:6px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">
+        <span style="font-size:22px;">🌐</span>
+        <div>
+            <strong><?php esc_html_e( 'Language & Translation', 'neonews' ); ?></strong> —
+            <?php esc_html_e( 'Google Translate is', 'neonews' ); ?>
+            <strong style="color:<?php echo NeoNews_Lang_Settings::google_translate_enabled() ? '#16a34a' : '#dc2626'; ?>">
+                <?php echo NeoNews_Lang_Settings::google_translate_enabled() ? esc_html__( 'Enabled', 'neonews' ) : esc_html__( 'Disabled', 'neonews' ); ?>
+            </strong>
+            &nbsp;·&nbsp;
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=nn-lang-settings' ) ); ?>"><?php esc_html_e( 'Manage in Language & Logos →', 'neonews' ); ?></a>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <table class="form-table">
         <tr>
             <th><?php esc_html_e( 'Date & time bar', 'neonews' ); ?></th>
@@ -836,14 +852,6 @@ function neonews_admin_tab_features( $settings ) {
         <tr>
             <th><?php esc_html_e( 'Engagement bar', 'neonews' ); ?></th>
             <td><label><input type="checkbox" name="neonews_platform_settings[show_engagement_bar]" value="1" <?php checked( ! empty( $settings['show_engagement_bar'] ) ); ?> /> <?php esc_html_e( 'Show like/share bar on single posts', 'neonews' ); ?></label></td>
-        </tr>
-        <tr>
-            <th><?php esc_html_e( 'Translate post content', 'neonews' ); ?></th>
-            <td>
-                <label><input type="checkbox" name="neonews_platform_settings[translate_post_content]" value="1" <?php checked( ! empty( $settings['translate_post_content'] ) ); ?> />
-                <?php esc_html_e( 'Allow Google Translate to translate article content', 'neonews' ); ?></label>
-                <p class="description"><?php esc_html_e( 'When unchecked, article body and title stay in original language even when visitor switches to Hindi or Marathi.', 'neonews' ); ?></p>
-            </td>
         </tr>
         <tr>
             <th><?php esc_html_e( 'Post likes', 'neonews' ); ?></th>

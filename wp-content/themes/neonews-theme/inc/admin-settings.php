@@ -160,7 +160,6 @@ function neonews_get_default_settings() {
         'sidebar_topics'          => true,
         'sidebar_topics_count'    => 8,
         // Features.
-        'translate_post_content'  => false,
         'show_engagement_bar'     => true,
         'show_post_likes'         => true,
         'show_post_favorites'     => true,
@@ -681,7 +680,6 @@ function neonews_sanitize_settings( $input ) {
     }
 
     if ( 'features' === $active ) {
-        $output['translate_post_content'] = ! empty( $input['translate_post_content'] );
         $output['show_engagement_bar'] = ! empty( $input['show_engagement_bar'] );
         $output['show_post_likes']       = ! empty( $input['show_post_likes'] );
         $output['show_post_favorites']   = ! empty( $input['show_post_favorites'] );

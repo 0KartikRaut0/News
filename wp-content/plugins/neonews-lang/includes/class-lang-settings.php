@@ -21,6 +21,10 @@ class NeoNews_Lang_Settings {
 		add_filter( 'option_blogname',       array( __CLASS__, 'filter_blogname' ) );
 	}
 
+	public static function google_translate_enabled() {
+		return (bool) get_option( 'nn_lang_google_translate', 1 );
+	}
+
 	/* ------------------------------------------------------------------ */
 	/*  Menu                                                               */
 	/* ------------------------------------------------------------------ */
@@ -51,6 +55,9 @@ class NeoNews_Lang_Settings {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+
+		// Google Translate toggle.
+		update_option( 'nn_lang_google_translate', isset( $_POST['nn_lang_google_translate'] ) ? 1 : 0 );
 
 		$langs = array_keys( NeoNews_Lang_Switcher::languages() );
 		foreach ( $langs as $code ) {
@@ -123,6 +130,21 @@ JS;
 			<form method="post">
 				<?php wp_nonce_field( 'nn_lang_save' ); ?>
 				<input type="hidden" name="nn_lang_save" value="1">
+
+				<table class="form-table" style="margin-bottom:0;">
+					<tr>
+						<th style="width:200px;">🔄 <?php esc_html_e( 'Google Translate', 'neonews-lang' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="nn_lang_google_translate" value="1" <?php checked( self::google_translate_enabled() ); ?> />
+								<?php esc_html_e( 'Enable Google Translate on the frontend', 'neonews-lang' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'When disabled, the EN / HI / MR switcher buttons are hidden and no translation loads. The site shows only in English.', 'neonews-lang' ); ?></p>
+						</td>
+					</tr>
+				</table>
+				<hr style="margin:16px 0;">
+
 				<table class="form-table">
 				<?php foreach ( $langs as $code => $lang ) :
 					$logo_id    = (int) get_option( 'nn_lang_logo_' . $code, 0 );
