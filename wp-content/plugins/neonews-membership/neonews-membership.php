@@ -128,7 +128,77 @@ final class NeoNews_Membership {
     }
 
     public function deactivate() {
+        self::remove_exclusive_page_and_nav();
         flush_rewrite_rules();
+    }
+
+    /**
+     * Trash the exclusive page and remove its nav-menu items from every menu.
+     */
+    public static function remove_exclusive_page_and_nav() {
+        // Find the exclusive page by both template keys.
+        $template_keys = array();
+        if ( defined( 'NEONEWS_EXCLUSIVE_TEMPLATE_KEY' ) ) {
+            $template_keys[] = NEONEWS_EXCLUSIVE_TEMPLATE_KEY;
+        }
+        if ( defined( 'NEONEWS_EXCLUSIVE_TEMPLATE_KEY_LEGACY' ) ) {
+            $template_keys[] = NEONEWS_EXCLUSIVE_TEMPLATE_KEY_LEGACY;
+        }
+        $template_keys[] = 'templates/template-exclusive.php'; // extra safety
+
+        $page_ids = array();
+
+        foreach ( $template_keys as $tpl_key ) {
+            $pages = get_posts( array(
+                'post_type'      => 'page',
+                'post_status'    => array( 'publish', 'draft', 'private', 'trash' ),
+                'posts_per_page' => -1,
+                'meta_key'       => '_wp_page_template',
+                'meta_value'     => $tpl_key,
+                'fields'         => 'ids',
+                'no_found_rows'  => true,
+            ) );
+            $page_ids = array_merge( $page_ids, $pages );
+        }
+
+        // Also find by the stored slug / option.
+        if ( function_exists( 'neonews_membership_get_exclusive_page_id' ) ) {
+            $slug_id = neonews_membership_get_exclusive_page_id();
+            if ( $slug_id ) {
+                $page_ids[] = $slug_id;
+            }
+        }
+
+        $page_ids = array_unique( array_filter( array_map( 'intval', $page_ids ) ) );
+
+        // Remove nav-menu items pointing to any of these pages.
+        $nav_menus = wp_get_nav_menus();
+        foreach ( $nav_menus as $menu ) {
+            $items = wp_get_nav_menu_items( $menu->term_id );
+            if ( empty( $items ) ) {
+                continue;
+            }
+            foreach ( $items as $item ) {
+                if (
+                    'post_type' === $item->type &&
+                    'page' === $item->object &&
+                    in_array( (int) $item->object_id, $page_ids, true )
+                ) {
+                    wp_delete_post( $item->ID, true ); // force-delete nav item
+                }
+                // Also catch items whose CSS classes mark them as exclusive nav.
+                if ( in_array( 'nn-nav-exclusive', (array) $item->classes, true ) ) {
+                    wp_delete_post( $item->ID, true );
+                }
+            }
+        }
+
+        // Trash the exclusive page(s).
+        foreach ( $page_ids as $pid ) {
+            if ( get_post_status( $pid ) !== 'trash' ) {
+                wp_trash_post( $pid );
+            }
+        }
     }
 
     public function load_textdomain() {
