@@ -15,9 +15,9 @@ class NeoNews_Lang_Switcher {
 	/** Supported languages */
 	public static function languages() {
 		return array(
-			'en' => array( 'label' => 'English',  'short' => 'EN', 'gt_code' => '' ),
-			'hi' => array( 'label' => 'हिन्दी',   'short' => 'HI', 'gt_code' => 'hi' ),
-			'mr' => array( 'label' => 'मराठी',    'short' => 'MR', 'gt_code' => 'mr' ),
+			'en' => array( 'label' => 'English',  'short' => 'English',  'gt_code' => '' ),
+			'hi' => array( 'label' => 'हिन्दी',   'short' => 'हिन्दी',   'gt_code' => 'hi' ),
+			'mr' => array( 'label' => 'मराठी',    'short' => 'मराठी',    'gt_code' => 'mr' ),
 		);
 	}
 
@@ -82,11 +82,16 @@ class NeoNews_Lang_Switcher {
 		/* Hide Google Translate banner */
 		.goog-te-banner-frame,.goog-te-balloon-frame,#goog-gt-tt,.goog-tooltip,.goog-logo-link,.goog-te-gadget-icon,.skiptranslate{display:none!important;}
 		body{top:0!important;}
-		/* Switcher buttons */
+		/* Switcher buttons — topbar (desktop) */
 		.nn-lang-switcher{display:inline-flex;align-items:center;gap:2px;margin-left:10px;}
 		.nn-lang-btn{display:inline-block;padding:2px 7px;font-size:11px;font-weight:600;line-height:1.6;border-radius:3px;color:var(--nn-text-secondary,#888);background:none;border:1px solid transparent;cursor:pointer;transition:color .15s,border-color .15s;letter-spacing:.03em;}
 		.nn-lang-btn:hover{color:var(--nn-primary,#e8600a);border-color:currentColor;}
 		.nn-lang-btn.nn-lang-active{color:var(--nn-primary,#e8600a);border-color:var(--nn-primary,#e8600a);background:rgba(232,96,10,.07);}
+		/* Mobile menu lang row */
+		.nn-mobile-lang-wrap{padding:10px 16px 4px;border-bottom:1px solid var(--nn-border,#eee);}
+		.nn-mobile-lang-wrap .nn-lang-switcher{margin-left:0;gap:6px;}
+		.nn-mobile-lang-wrap .nn-lang-btn{font-size:13px;padding:5px 14px;border-radius:20px;border:1px solid var(--nn-border,#ddd);}
+		.nn-mobile-lang-wrap .nn-lang-btn.nn-lang-active{color:var(--nn-primary,#e8600a);border-color:var(--nn-primary,#e8600a);background:rgba(232,96,10,.07);}
 		</style>
 		<?php
 	}

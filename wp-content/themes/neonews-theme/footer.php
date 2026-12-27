@@ -146,29 +146,42 @@ function googleTranslateElementInit() {
 
 /* 2. Switch language — called by EN/HI/MR buttons */
 function nnGTranslate(gtCode) {
+	if (!gtCode) {
+		// Restore English: clear googtrans cookies and reload
+		var cookieNames = ['googtrans'];
+		cookieNames.forEach(function(name) {
+			document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+			document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname + ';';
+			document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.' + location.hostname + ';';
+		});
+		window.location.reload();
+		return;
+	}
 	var sel = document.querySelector('.goog-te-combo');
 	if (!sel) { setTimeout(function(){ nnGTranslate(gtCode); }, 350); return; }
-	sel.value = gtCode; // '' = English (reset), 'hi' = Hindi, 'mr' = Marathi
+	sel.value = gtCode;
 	sel.dispatchEvent(new Event('change'));
 }
 
 /* 3. Button click handler — updates active state + triggers translation */
 function nnSwitchLang(langCode, gtCode) {
-	nnGTranslate(gtCode);
+	// Save choice BEFORE reload (EN clears and reloads)
+	try { localStorage.setItem('nn_gt_lang', langCode); localStorage.setItem('nn_gt_code', gtCode); } catch(e) {}
+
 	// Update active button highlight
 	document.querySelectorAll('.nn-lang-btn').forEach(function(b) {
 		b.classList.toggle('nn-lang-active', b.getAttribute('data-lang') === langCode);
 	});
-	// Save choice so next page auto-translates
-	try { localStorage.setItem('nn_gt_lang', langCode); localStorage.setItem('nn_gt_code', gtCode); } catch(e) {}
+
+	nnGTranslate(gtCode);
 }
 
 /* 4. On every page load — restore saved language automatically */
 document.addEventListener('DOMContentLoaded', function() {
-	var langCode = '', gtCode = '';
+	var langCode = 'en', gtCode = '';
 	try { langCode = localStorage.getItem('nn_gt_lang') || 'en'; gtCode = localStorage.getItem('nn_gt_code') || ''; } catch(e) {}
 
-	// Highlight correct button immediately (no flicker)
+	// Highlight correct button immediately
 	document.querySelectorAll('.nn-lang-btn').forEach(function(b) {
 		b.classList.toggle('nn-lang-active', b.getAttribute('data-lang') === langCode);
 	});

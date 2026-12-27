@@ -29,7 +29,8 @@ get_header();
                     </a>
                 <?php endif; ?>
 
-                <h1 class="nn-single-title"><?php the_title(); ?></h1>
+                <?php $nn_no_translate = ! neonews_is_feature_enabled( 'translate_post_content' ) ? ' notranslate" translate="no' : ''; ?>
+                <h1 class="nn-single-title<?php echo esc_attr( $nn_no_translate ); ?>"><?php the_title(); ?></h1>
 
                 <div class="nn-single-meta">
                     <div class="nn-single-author">
@@ -96,7 +97,7 @@ get_header();
 
             <?php do_action( 'neonews_single_before_content' ); ?>
 
-            <div class="nn-single-content">
+            <div class="nn-single-content<?php echo neonews_is_feature_enabled( 'translate_post_content' ) ? '' : ' notranslate" translate="no'; ?>">
                 <?php
                 the_content();
 

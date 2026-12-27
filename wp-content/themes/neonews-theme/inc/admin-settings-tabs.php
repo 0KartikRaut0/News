@@ -838,6 +838,14 @@ function neonews_admin_tab_features( $settings ) {
             <td><label><input type="checkbox" name="neonews_platform_settings[show_engagement_bar]" value="1" <?php checked( ! empty( $settings['show_engagement_bar'] ) ); ?> /> <?php esc_html_e( 'Show like/share bar on single posts', 'neonews' ); ?></label></td>
         </tr>
         <tr>
+            <th><?php esc_html_e( 'Translate post content', 'neonews' ); ?></th>
+            <td>
+                <label><input type="checkbox" name="neonews_platform_settings[translate_post_content]" value="1" <?php checked( ! empty( $settings['translate_post_content'] ) ); ?> />
+                <?php esc_html_e( 'Allow Google Translate to translate article content', 'neonews' ); ?></label>
+                <p class="description"><?php esc_html_e( 'When unchecked, article body and title stay in original language even when visitor switches to Hindi or Marathi.', 'neonews' ); ?></p>
+            </td>
+        </tr>
+        <tr>
             <th><?php esc_html_e( 'Post likes', 'neonews' ); ?></th>
             <td><label><input type="checkbox" name="neonews_platform_settings[show_post_likes]" value="1" <?php checked( ! empty( $settings['show_post_likes'] ) ); ?> /> <?php esc_html_e( 'Enable like button', 'neonews' ); ?></label></td>
         </tr>

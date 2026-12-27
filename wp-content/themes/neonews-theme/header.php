@@ -261,6 +261,12 @@ if ( $nn_show_datetime_bar || $nn_show_weather_bar || $nn_show_social_bar ) :
         <button type="button" class="nn-mobile-nav-close" aria-label="<?php esc_attr_e( 'Close menu', 'neonews' ); ?>">×</button>
     </div>
 
+    <?php if ( class_exists( 'NeoNews_Lang_Switcher' ) ) : ?>
+    <div class="nn-mobile-lang-wrap">
+        <?php echo NeoNews_Lang_Switcher::render_switcher_html(); // phpcs:ignore ?>
+    </div>
+    <?php endif; ?>
+
     <?php if ( neonews_is_feature_enabled( 'show_header_auth' ) ) : ?>
         <?php neonews_render_mobile_account_section(); ?>
     <?php endif; ?>
