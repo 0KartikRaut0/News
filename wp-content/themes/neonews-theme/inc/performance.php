@@ -535,8 +535,56 @@ function neonews_get_performance_checks() {
             'score_weight'     => 6,
             'requires'         => 'google_fonts',
         ),
+        'perf_code_optimization' => array(
+            'label'            => __( 'Theme code optimization', 'neonews' ),
+            'description'      => __( 'Found unoptimized theme initialization logic.', 'neonews' ),
+            'savings_kb'       => 0,
+            'savings_requests' => 0,
+            'score_weight'     => 15,
+            'fixable'          => true,
+            'id'               => 'perf_code_optimization',
+        ),
     );
 }
+
+/**
+ * AJAX handler for individual performance fixes.
+ */
+function neonews_ajax_performance_fix() {
+    check_ajax_referer( 'neonews_perf_fix', 'nonce' );
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_send_json_error();
+    }
+
+    $fix_id = isset( $_POST['fix_id'] ) ? sanitize_key( wp_unslash( $_POST['fix_id'] ) ) : '';
+    $success = false;
+    $message = '';
+
+    if ( 'perf_code_optimization' === $fix_id ) {
+        if ( ! class_exists( 'NeoNews_Performance_Fixer' ) ) {
+            require_once NEONEWS_THEME_DIR . '/inc/class-performance-fixer.php';
+        }
+        $success = NeoNews_Performance_Fixer::optimize_theme_code();
+        $message = $success ? __( 'Theme code optimized successfully.', 'neonews' ) : __( 'Could not optimize code.', 'neonews' );
+    } else {
+        // Toggle based fixes
+        $checks = neonews_get_performance_checks();
+        if ( isset( $checks[ $fix_id ] ) && ! empty( $checks[ $fix_id ]['setting'] ) ) {
+            $settings = neonews_get_settings();
+            $settings[ $checks[ $fix_id ]['setting'] ] = true;
+            update_option( 'neonews_platform_settings', $settings );
+            $success = true;
+            $message = sprintf( __( 'Optimization enabled: %s', 'neonews' ), $checks[ $fix_id ]['label'] );
+        }
+    }
+
+    if ( $success ) {
+        wp_send_json_success( array( 'message' => $message ) );
+    } else {
+        wp_send_json_error( array( 'message' => $message ?: __( 'Unknown fix.', 'neonews' ) ) );
+    }
+}
+add_action( 'wp_ajax_neonews_performance_fix', 'neonews_ajax_performance_fix' );
 
 /**
  * Is a performance check currently active?
@@ -553,6 +601,15 @@ function neonews_is_performance_check_active( $id, $check ) {
             }
         }
         return neonews_perf_option( $check['setting'], true );
+    }
+
+    if ( 'perf_code_optimization' === $id ) {
+        $perf_file = NEONEWS_THEME_DIR . '/inc/performance.php';
+        if ( ! file_exists( $perf_file ) ) {
+            return true;
+        }
+        $content = file_get_contents( $perf_file );
+        return strpos( $content, "'neonews-navigation'," ) !== false;
     }
 
     switch ( $check['requires'] ?? '' ) {

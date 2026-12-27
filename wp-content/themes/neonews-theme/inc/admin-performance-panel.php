@@ -34,6 +34,25 @@ function neonews_performance_panel_assets( $hook ) {
         array(),
         NEONEWS_THEME_VERSION
     );
+
+    wp_enqueue_script(
+        'neonews-admin-performance',
+        NEONEWS_THEME_URI . '/js/admin-performance.js',
+        array( 'jquery' ),
+        NEONEWS_THEME_VERSION,
+        true
+    );
+
+    wp_localize_script( 'neonews-admin-performance', 'nnPerf', array(
+        'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+        'nonce'   => wp_create_nonce( 'neonews_perf_fix' ),
+        'i18n'    => array(
+            'fixing'     => __( 'Applying fix...', 'neonews' ),
+            'selfFixing' => __( 'Self-fixing with AI...', 'neonews' ),
+            'success'    => __( 'Fix applied! Reloading...', 'neonews' ),
+            'error'      => __( 'Could not apply fix.', 'neonews' ),
+        ),
+    ) );
 }
 
 /**
@@ -201,20 +220,36 @@ function neonews_render_performance_panel() {
                     <p><?php esc_html_e( 'Nothing else to optimize in NewsPulse settings.', 'neonews' ); ?></p>
                 <?php else : ?>
                     <ul class="nn-perf-list nn-perf-list-rec">
-                        <?php foreach ( $report['recommendations'] as $item ) : ?>
+                        <?php foreach ( $report['recommendations'] as $item ) : 
+                            $is_manual = ! empty( $item['manual'] );
+                            $is_fixable = ! empty( $item['fixable'] ) || ! empty( $item['setting'] );
+                            $title = $item['label'];
+                            if ( $is_manual ) {
+                                $title = __( 'Manual action needed: ', 'neonews' ) . $title;
+                            }
+                        ?>
                             <li>
                                 <span class="nn-perf-icon nn-perf-icon-tip" aria-hidden="true">→</span>
                                 <span class="nn-perf-item-body">
-                                    <strong><?php echo esc_html( $item['label'] ); ?></strong>
+                                    <strong><?php echo esc_html( $title ); ?></strong>
                                     <span><?php echo esc_html( $item['description'] ); ?></span>
                                     <?php if ( ! empty( $item['potential_kb'] ) ) : ?>
                                         <em><?php echo esc_html( sprintf( __( 'Up to ~%d KB', 'neonews' ), (int) $item['potential_kb'] ) ); ?></em>
                                     <?php endif; ?>
-                                    <?php if ( ! empty( $item['setting'] ) ) : ?>
-                                        <a href="#nn-perf-setting-<?php echo esc_attr( $item['setting'] ); ?>" class="nn-perf-jump"><?php esc_html_e( 'Jump to setting', 'neonews' ); ?></a>
-                                    <?php elseif ( ! empty( $item['manual'] ) ) : ?>
-                                        <em class="nn-perf-manual"><?php echo esc_html( $item['manual'] ); ?></em>
-                                    <?php endif; ?>
+                                    
+                                    <div class="nn-perf-actions">
+                                        <?php if ( $is_fixable ) : ?>
+                                            <button type="button" class="button button-small nn-perf-fix-btn" data-fix-id="<?php echo esc_attr( $item['id'] ); ?>">
+                                                <?php echo ( ! empty( $item['fixable'] ) ) ? esc_html__( 'Self-fix with AI', 'neonews' ) : esc_html__( 'Fix automatically', 'neonews' ); ?>
+                                            </button>
+                                        <?php endif; ?>
+
+                                        <?php if ( ! empty( $item['setting'] ) ) : ?>
+                                            <a href="#nn-perf-setting-<?php echo esc_attr( $item['setting'] ); ?>" class="nn-perf-jump"><?php esc_html_e( 'Jump to setting', 'neonews' ); ?></a>
+                                        <?php elseif ( $is_manual ) : ?>
+                                            <em class="nn-perf-manual"><?php echo esc_html( $item['manual'] ); ?></em>
+                                        <?php endif; ?>
+                                    </div>
                                 </span>
                             </li>
                         <?php endforeach; ?>
