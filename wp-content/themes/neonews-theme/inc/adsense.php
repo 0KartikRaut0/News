@@ -2,6 +2,11 @@
 /**
  * Google AdSense integration for NeoNews ad zones.
  *
+ * NOTE: Every function is wrapped in function_exists() so the neonews-ads
+ * plugin (which loads after the theme) can declare the same functions without
+ * fatal redeclaration errors. WordPress loads theme functions.php before plugins,
+ * so a simple early-return sentinel guard does NOT work here.
+ *
  * @package NeoNews
  */
 
@@ -9,12 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-// When the neonews-ads plugin is active it owns all AdSense functionality.
-// This file becomes a no-op to avoid duplicate function declarations.
-if ( function_exists( 'neonews_ads_enabled' ) ) {
-    return;
-}
-
+if ( ! function_exists( 'neonews_get_ad_zone_ids' ) ) :
 /**
  * All registered ad zone IDs.
  *
@@ -37,7 +37,9 @@ function neonews_get_ad_zone_ids() {
         'ad-sidebar',
     );
 }
+endif;
 
+if ( ! function_exists( 'neonews_get_leaderboard_ad_zones' ) ) :
 /**
  * Leaderboard-style zones (wide horizontal placements).
  *
@@ -54,7 +56,9 @@ function neonews_get_leaderboard_ad_zones() {
         'ad-archive',
     );
 }
+endif;
 
+if ( ! function_exists( 'neonews_adsense_is_active' ) ) :
 /**
  * Is AdSense enabled with a valid publisher ID?
  *
@@ -69,7 +73,9 @@ function neonews_adsense_is_active() {
 
     return (bool) neonews_get_adsense_publisher_id();
 }
+endif;
 
+if ( ! function_exists( 'neonews_get_adsense_publisher_id' ) ) :
 /**
  * Sanitized AdSense publisher ID (ca-pub-…).
  *
@@ -86,7 +92,9 @@ function neonews_get_adsense_publisher_id() {
 
     return '';
 }
+endif;
 
+if ( ! function_exists( 'neonews_get_adsense_default_slot_id' ) ) :
 /**
  * Default AdSense slot ID (fallback for all zones).
  *
@@ -99,7 +107,9 @@ function neonews_get_adsense_default_slot_id() {
 
     return $slot;
 }
+endif;
 
+if ( ! function_exists( 'neonews_get_adsense_slot_id' ) ) :
 /**
  * Slot ID for a zone (zone-specific, then default fallback).
  *
@@ -118,7 +128,9 @@ function neonews_get_adsense_slot_id( $zone_id ) {
 
     return neonews_get_adsense_default_slot_id();
 }
+endif;
 
+if ( ! function_exists( 'neonews_adsense_has_zone_slot' ) ) :
 /**
  * Whether a zone has a configured AdSense slot.
  *
@@ -132,7 +144,9 @@ function neonews_adsense_has_zone_slot( $zone_id ) {
 
     return '' !== neonews_get_adsense_slot_id( $zone_id );
 }
+endif;
 
+if ( ! function_exists( 'neonews_get_adsense_zone_coverage' ) ) :
 /**
  * Count enabled ad zones that have an AdSense slot (direct or default).
  *
@@ -158,7 +172,9 @@ function neonews_get_adsense_zone_coverage() {
         'total' => $total,
     );
 }
+endif;
 
+if ( ! function_exists( 'neonews_get_adsense_pub_id_for_ads_txt' ) ) :
 /**
  * Publisher ID for ads.txt (pub-XXXXXXXXXXXXXXXX).
  *
@@ -172,7 +188,9 @@ function neonews_get_adsense_pub_id_for_ads_txt() {
 
     return preg_replace( '/^ca-/i', '', $client );
 }
+endif;
 
+if ( ! function_exists( 'neonews_get_ads_txt_url' ) ) :
 /**
  * Public ads.txt URL when AdSense is configured.
  *
@@ -185,7 +203,9 @@ function neonews_get_ads_txt_url() {
 
     return home_url( '/ads.txt' );
 }
+endif;
 
+if ( ! function_exists( 'neonews_serve_ads_txt' ) ) :
 /**
  * Serve ads.txt for Google AdSense verification.
  */
@@ -211,7 +231,9 @@ function neonews_serve_ads_txt() {
     exit;
 }
 add_action( 'template_redirect', 'neonews_serve_ads_txt', 0 );
+endif;
 
+if ( ! function_exists( 'neonews_should_load_adsense_script' ) ) :
 /**
  * Should the AdSense library load on this request?
  *
@@ -243,7 +265,9 @@ function neonews_should_load_adsense_script() {
 
     return false;
 }
+endif;
 
+if ( ! function_exists( 'neonews_get_adsense_zone_format' ) ) :
 /**
  * Ad format hints per zone.
  *
@@ -273,7 +297,9 @@ function neonews_get_adsense_zone_format( $zone_id ) {
         'full_width' => true,
     );
 }
+endif;
 
+if ( ! function_exists( 'neonews_render_adsense_unit' ) ) :
 /**
  * Render an AdSense unit for a zone.
  *
@@ -311,7 +337,9 @@ function neonews_render_adsense_unit( $zone_id ) {
 
     return true;
 }
+endif;
 
+if ( ! function_exists( 'neonews_output_adsense_head_script' ) ) :
 /**
  * Output AdSense head script when consent allows on first paint.
  */
@@ -326,7 +354,9 @@ function neonews_output_adsense_head_script() {
     <?php
 }
 add_action( 'wp_head', 'neonews_output_adsense_head_script', 100 );
+endif;
 
+if ( ! function_exists( 'neonews_adsense_consent_config' ) ) :
 /**
  * Extend consent JS config with AdSense settings.
  *
@@ -343,3 +373,4 @@ function neonews_adsense_consent_config( $config ) {
     return $config;
 }
 add_filter( 'neonews_consent_js_config', 'neonews_adsense_consent_config' );
+endif;
