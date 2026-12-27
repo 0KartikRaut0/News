@@ -25,9 +25,10 @@ class NeoNews_Expiry_Scheduler {
 		add_action( self::CRON_HOOK,   array( __CLASS__, 'run_batch' ) );
 		add_action( self::SINGLE_HOOK, array( __CLASS__, 'run_single' ) );
 
-		// Intercept expired post URLs before WP decides 404.
-		// parse_request fires before the main query, so we catch draft/trash URLs too.
-		add_action( 'parse_request', array( __CLASS__, 'intercept_expired_request' ) );
+		// 'wp' action fires after the main query but before any template is chosen.
+		// At this point query_vars are populated AND we can still output our own page.
+		// template_redirect is too late for draft/trash (WP already decided 404).
+		add_action( 'wp', array( __CLASS__, 'intercept_expired_request' ) );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -35,9 +36,8 @@ class NeoNews_Expiry_Scheduler {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Intercept any URL that maps to an expired post, regardless of post_status.
-	 * draft/trash URLs return 404 before template_redirect ever fires, so we
-	 * must hook here instead.
+	 * Runs on the 'wp' action — query is complete, template not yet chosen.
+	 * Intercepts any URL that maps to an expired post, regardless of post_status.
 	 *
 	 * @param WP $wp Current WP environment instance.
 	 */
@@ -51,10 +51,20 @@ class NeoNews_Expiry_Scheduler {
 			return;
 		}
 
+		// Only intercept posts explicitly marked as expired by this plugin.
 		if ( ! get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, true ) ) {
 			return;
 		}
 
+		// Never intercept a currently published post — it should display normally.
+		// (Guards against META_DONE being set on a post that was later restored
+		// or whose status was manually changed back to publish.)
+		$post = get_post( $post_id );
+		if ( $post && 'publish' === $post->post_status ) {
+			return;
+		}
+
+		// Admin/editor → redirect to review screen.
 		if ( current_user_can( 'edit_posts' ) ) {
 			wp_safe_redirect(
 				admin_url( 'admin.php?page=' . NeoNews_Expiry_Admin::PAGE_SLUG . '&nn_highlighted=' . $post_id )
@@ -62,13 +72,17 @@ class NeoNews_Expiry_Scheduler {
 			exit;
 		}
 
+		// Public visitor → show friendly expiry page.
 		self::render_expiry_page( $post_id );
 		exit;
 	}
 
 	/**
-	 * Resolve a post ID from query vars — covers pretty permalinks, ?p=ID,
-	 * and /category/slug patterns. Searches all post statuses.
+	 * Resolve a post ID from the current request.
+	 *
+	 * At the 'wp' action, $wp->query_vars is fully populated.
+	 * We also fall back to parsing the REQUEST_URI for cases where WP
+	 * has already decided 404 and cleared the queried object.
 	 *
 	 * @param WP $wp WP instance.
 	 * @return int Post ID or 0.
@@ -76,9 +90,9 @@ class NeoNews_Expiry_Scheduler {
 	private static function resolve_post_id_from_request( $wp ) {
 		global $wpdb;
 
-		$qv = $wp->query_vars ?? array();
+		$qv = isset( $wp->query_vars ) ? $wp->query_vars : array();
 
-		// Plain: ?p=123
+		// 1. Plain permalink: ?p=123
 		if ( ! empty( $qv['p'] ) ) {
 			$post = get_post( (int) $qv['p'] );
 			if ( $post && 'post' === $post->post_type ) {
@@ -86,12 +100,37 @@ class NeoNews_Expiry_Scheduler {
 			}
 		}
 
-		// Pretty permalink slug.
-		$name = $qv['name'] ?? ( $qv['postname'] ?? '' );
+		// 2. WP already resolved a queried object (published post).
+		$obj = get_queried_object();
+		if ( $obj instanceof WP_Post && 'post' === $obj->post_type ) {
+			return $obj->ID;
+		}
+
+		// 3. Pretty permalink — post name from query vars.
+		$name = '';
+		if ( ! empty( $qv['name'] ) ) {
+			$name = $qv['name'];
+		} elseif ( ! empty( $qv['postname'] ) ) {
+			$name = $qv['postname'];
+		}
+
+		// 4. If still no name, extract last non-empty path segment from REQUEST_URI.
+		if ( ! $name ) {
+			$path     = parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			$segments = array_filter( explode( '/', $path ?? '' ) );
+			$slug     = end( $segments );
+			if ( $slug ) {
+				$name = sanitize_title( $slug );
+			}
+		}
+
 		if ( $name ) {
 			$found = $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT ID FROM {$wpdb->posts} WHERE post_name = %s AND post_type = 'post' LIMIT 1",
+					"SELECT ID FROM {$wpdb->posts}
+					 WHERE post_name = %s
+					   AND post_type = 'post'
+					 LIMIT 1",
 					sanitize_title( $name )
 				)
 			);
