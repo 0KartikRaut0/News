@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: NeoNews Membership
+ * Plugin Name: NeoNews Exclusive Content
  * Plugin URI: https://example.com/neonews
- * Description: Membership and premium content system for NeoNews. Activation keys, badges, exclusive content, and paywall.
+ * Description: Exclusive content, membership, and paywall system for NeoNews. Activation keys, premium badges, exclusive news page, and content restriction.
  * Version: 2.0.0
  * Requires at least: 5.9
  * Requires PHP: 7.4
@@ -24,6 +24,8 @@ define( 'NEONEWS_MEMBERSHIP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NEONEWS_MEMBERSHIP_URL', plugin_dir_url( __FILE__ ) );
 
 require_once NEONEWS_MEMBERSHIP_DIR . 'inc/membership-settings.php';
+require_once NEONEWS_MEMBERSHIP_DIR . 'inc/class-exclusive-template.php';
+require_once NEONEWS_MEMBERSHIP_DIR . 'inc/class-exclusive-nav.php';
 
 /**
  * Main Plugin Class
@@ -83,8 +85,31 @@ final class NeoNews_Membership {
         update_option( 'neonews_membership_settings', wp_parse_args( $existing, neonews_membership_default_settings() ) );
         update_option( 'neonews_membership_version', NEONEWS_MEMBERSHIP_VERSION );
         neonews_membership_ensure_exclusive_page();
+
+        // Backward-compat: migrate pages that still carry the old theme template key.
+        self::migrate_exclusive_template_key();
+
         if ( function_exists( 'neonews_sync_primary_nav_menus' ) ) {
             neonews_sync_primary_nav_menus();
+        }
+    }
+
+    /**
+     * Update any existing Exclusive page that still uses the old theme-side
+     * template key to the new plugin-side key.
+     */
+    public static function migrate_exclusive_template_key() {
+        $pages = get_posts( array(
+            'post_type'      => 'page',
+            'post_status'    => array( 'publish', 'draft', 'private' ),
+            'posts_per_page' => -1,
+            'meta_key'       => '_wp_page_template',
+            'meta_value'     => NEONEWS_EXCLUSIVE_TEMPLATE_KEY_LEGACY,
+            'no_found_rows'  => true,
+        ) );
+
+        foreach ( $pages as $page ) {
+            update_post_meta( $page->ID, '_wp_page_template', NEONEWS_EXCLUSIVE_TEMPLATE_KEY );
         }
     }
 
@@ -95,6 +120,7 @@ final class NeoNews_Membership {
         update_option( 'neonews_membership_settings', wp_parse_args( $existing, neonews_membership_default_settings() ) );
         update_option( 'neonews_membership_version', NEONEWS_MEMBERSHIP_VERSION );
         neonews_membership_ensure_exclusive_page();
+        self::migrate_exclusive_template_key();
         if ( function_exists( 'neonews_sync_primary_nav_menus' ) ) {
             neonews_sync_primary_nav_menus();
         }

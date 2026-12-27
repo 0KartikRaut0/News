@@ -1,13 +1,29 @@
 <?php
 /**
- * Template Name: Exclusive News
+ * Template Name: Exclusive News (Legacy — superseded by NeoNews Membership plugin)
  *
  * @package NeoNews
+ *
+ * NOTE: This template has been superseded by the NeoNews Membership plugin.
+ * The active template is now registered and served by:
+ *   wp-content/plugins/neonews-membership/inc/class-exclusive-template.php
+ *   wp-content/plugins/neonews-membership/templates/exclusive.php
+ *
+ * This file is kept in place only as a fallback in case the plugin is deactivated.
+ * The plugin's template_include filter handles loading the correct template for pages
+ * using the new key 'neonews-membership/templates/exclusive.php'.
+ * Pages using this legacy key 'templates/template-exclusive.php' are automatically
+ * migrated to the new key on plugin activation/upgrade.
+ *
+ * Do NOT add new membership logic here — edit the plugin template instead.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
+
+// Handled by NeoNews Membership plugin (class-exclusive-template.php + templates/exclusive.php).
+// This legacy file should no longer be loaded for active sites once the plugin has run its migration.
 
 get_header();
 

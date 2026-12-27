@@ -714,8 +714,12 @@ function neonews_membership_ensure_exclusive_page() {
 
     $existing = get_page_by_path( $slug );
     if ( $existing ) {
-        if ( 'templates/template-exclusive.php' !== get_post_meta( $existing->ID, '_wp_page_template', true ) ) {
-            update_post_meta( $existing->ID, '_wp_page_template', 'templates/template-exclusive.php' );
+        $current_tpl = get_post_meta( $existing->ID, '_wp_page_template', true );
+        $is_legacy = ( NEONEWS_EXCLUSIVE_TEMPLATE_KEY_LEGACY === $current_tpl );
+        $is_new    = ( NEONEWS_EXCLUSIVE_TEMPLATE_KEY === $current_tpl );
+        if ( ! $is_new ) {
+            // Update from legacy key or any other key to the plugin-managed key.
+            update_post_meta( $existing->ID, '_wp_page_template', NEONEWS_EXCLUSIVE_TEMPLATE_KEY );
         }
         if ( 'publish' !== $existing->post_status ) {
             $running = true;
@@ -745,7 +749,7 @@ function neonews_membership_ensure_exclusive_page() {
     $running = false;
 
     if ( ! is_wp_error( $page_id ) ) {
-        update_post_meta( $page_id, '_wp_page_template', 'templates/template-exclusive.php' );
+        update_post_meta( $page_id, '_wp_page_template', NEONEWS_EXCLUSIVE_TEMPLATE_KEY );
         update_post_meta( $page_id, '_neonews_demo_content', '1' );
     }
 

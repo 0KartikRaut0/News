@@ -249,43 +249,10 @@ function neonews_find_nav_item_by_class( $menu_id, $class ) {
     return 0;
 }
 
-/**
- * Hide exclusive nav item at render time when the setting is off.
- * This takes effect immediately without needing to re-save the menu.
- *
- * @param array $items Nav menu items.
- * @return array
- */
-function neonews_filter_exclusive_nav_items( $items ) {
-    if ( ! class_exists( 'NeoNews_Membership' ) ) {
-        return $items;
-    }
-    if ( NeoNews_Membership::get_settings( 'show_exclusive_nav_link' ) ) {
-        return $items; // visible — no change.
-    }
-    foreach ( $items as $key => $item ) {
-        if ( ! empty( $item->classes ) && in_array( 'nn-nav-exclusive', (array) $item->classes, true ) ) {
-            unset( $items[ $key ] );
-        }
-    }
-    return array_values( $items );
-}
-add_filter( 'wp_nav_menu_objects', 'neonews_filter_exclusive_nav_items' );
-
-/**
- * Allow HTML in exclusive nav menu title.
- *
- * @param string $title Menu title.
- * @param object $item  Menu item.
- * @return string
- */
-function neonews_nav_menu_allow_exclusive_html( $title, $item ) {
-    if ( ! empty( $item->classes ) && in_array( 'nn-nav-exclusive', (array) $item->classes, true ) ) {
-        return neonews_get_exclusive_nav_label();
-    }
-    return $title;
-}
-add_filter( 'nav_menu_item_title', 'neonews_nav_menu_allow_exclusive_html', 10, 2 );
+// Handled by NeoNews Membership plugin (inc/class-exclusive-nav.php).
+// neonews_membership_filter_exclusive_nav_items() and
+// neonews_membership_nav_menu_allow_exclusive_html() are registered there.
+// The wp_nav_menu_objects and nav_menu_item_title filters are added by the plugin.
 
 /**
  * Fallback primary menu with Exclusive + Company dropdown.

@@ -313,3 +313,45 @@ class NeoNews_Content_Restriction {
         return home_url( '/subscribe/' );
     }
 }
+
+// -------------------------------------------------------------------------
+// Comments gating — moved from theme single.php
+// -------------------------------------------------------------------------
+
+/**
+ * Filter: should comments be shown on a single post?
+ *
+ * Returns false for non-premium users viewing a premium-gated post.
+ * Editors / admins always see comments.
+ *
+ * Usage in single.php:
+ *   if ( apply_filters( 'neonews_single_comments_allowed', true, get_the_ID() ) && ( comments_open() || neonews_get_comment_count( get_the_ID() ) ) ) :
+ *       comments_template();
+ *   endif;
+ *
+ * @param bool $allowed  Current value (default true).
+ * @param int  $post_id  Post ID.
+ * @return bool
+ */
+function neonews_membership_filter_comments_allowed( $allowed, $post_id ) {
+    if ( ! $allowed ) {
+        return false;
+    }
+
+    if ( ! class_exists( 'NeoNews_Premium_Content' ) || ! NeoNews_Premium_Content::is_premium_post( $post_id ) ) {
+        return true;
+    }
+
+    // Editors and admins always see comments.
+    if ( current_user_can( 'edit_posts' ) ) {
+        return true;
+    }
+
+    // Premium subscribers see comments.
+    if ( class_exists( 'NeoNews_Membership_Levels' ) && NeoNews_Membership_Levels::is_premium() ) {
+        return true;
+    }
+
+    return false;
+}
+add_filter( 'neonews_single_comments_allowed', 'neonews_membership_filter_comments_allowed', 10, 2 );
