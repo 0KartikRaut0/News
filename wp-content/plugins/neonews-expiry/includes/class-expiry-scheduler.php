@@ -57,10 +57,23 @@ class NeoNews_Expiry_Scheduler {
 			$post_id = get_queried_object_id();
 		}
 
-		// Case B: 404 — look up the slug ourselves.
-		if ( ! $post_id && is_404() ) {
+		// Case B: 404 — look up the slug ourselves (draft/trash posts land here).
+		if ( ! $post_id ) {
 			$post_id = self::find_post_id_from_uri();
 		}
+
+		// TEMP DEBUG — writes to wp-content/nn-expiry-debug.log
+		file_put_contents(
+			WP_CONTENT_DIR . '/nn-expiry-debug.log',
+			date( 'Y-m-d H:i:s' ) . ' | URI=' . ( $_SERVER['REQUEST_URI'] ?? '' )
+			. ' | is_404=' . ( is_404() ? '1' : '0' )
+			. ' | is_singular=' . ( is_singular( 'post' ) ? '1' : '0' )
+			. ' | post_id=' . $post_id
+			. ' | META_DONE=' . ( $post_id ? get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, true ) : 'n/a' )
+			. ' | post_status=' . ( $post_id ? get_post_status( $post_id ) : 'n/a' )
+			. "\n",
+			FILE_APPEND
+		);
 
 		if ( ! $post_id ) {
 			return;
