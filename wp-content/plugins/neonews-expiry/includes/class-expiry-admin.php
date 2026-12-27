@@ -162,7 +162,6 @@ class NeoNews_Expiry_Admin {
 							<option value=""><?php esc_html_e( '— Bulk action —', 'neonews-expiry' ); ?></option>
 							<option value="restore"><?php esc_html_e( 'Restore (re-publish)', 'neonews-expiry' ); ?></option>
 							<option value="delete"><?php esc_html_e( 'Delete permanently', 'neonews-expiry' ); ?></option>
-							<option value="dismiss"><?php esc_html_e( 'Dismiss (keep as draft)', 'neonews-expiry' ); ?></option>
 						</select>
 						<input type="submit" class="button action" value="<?php esc_attr_e( 'Apply', 'neonews-expiry' ); ?>" />
 					</div>
@@ -226,10 +225,6 @@ class NeoNews_Expiry_Admin {
 							   class="button button-small nn-btn-delete"
 							   onclick="return confirm('<?php esc_attr_e( 'Permanently delete this post? This cannot be undone.', 'neonews-expiry' ); ?>')">
 								<?php esc_html_e( '🗑 Delete', 'neonews-expiry' ); ?>
-							</a>
-							<a href="<?php echo esc_url( add_query_arg( 'nn_action', 'dismiss', $action_base ) ); ?>"
-							   class="button button-small nn-btn-dismiss">
-								<?php esc_html_e( '✕ Dismiss', 'neonews-expiry' ); ?>
 							</a>
 						</td>
 					</tr>
