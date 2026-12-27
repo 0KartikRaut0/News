@@ -1,0 +1,935 @@
+﻿ · 
+— card grid —
+— Editor in Chief
+— site default —
+"See all" URL
+&larr; Older Comments
+(uncheck to auto-generate username from email)
+, 
+~%d KB saved
+“See all” link (optional)
+© %1$s %2$s. All rights reserved.
+300×250 — Sidebar bottom
+300×250 — Sidebar mid
+300×600 — Sidebar placement
+320×50 — Mobile sticky placement
+3–60 characters: letters, numbers, _ - .
+3D tilt — follows mouse on cards
+728×90 — Archive listing placement
+728×90 — Premium homepage placement
+728×90 leaderboard — Header placement
+728x90 or responsive ad below navigation.
+About Us
+About Us page
+About Us page created or updated.
+Accent
+Accept all cookies
+Account created successfully!
+Active optimizations
+Ad
+Ad above site footer on homepage.
+Ad after article content on single posts.
+Ad banner (below carousel)
+Ad banner (bottom)
+Ad below archive title on category/tag pages.
+Ad between category blocks on homepage.
+Ad in the sidebar on archive and other pages.
+Ad slot above the Watch / Videos section.
+Ad slot between homepage sections.
+Add a YouTube link for video posts. Thumbnail and embed are generated automatically.
+Add block
+Add section
+Add widgets here for the header area.
+Add widgets here for the main sidebar.
+Additional fields
+Ads & Integrations
+Ads, CAPTCHA, performance, uploads
+ads.txt:
+AdSense is active — %1$d of %2$d enabled ad zones have a slot (zone-specific or default).
+AdSense slot IDs per zone (optional)
+Advertise
+Advertisement — add your ad widget in Appearance → Widgets
+Advertisements
+All automatic optimizations are enabled.
+All news
+Allow registration
+Already have an account?
+Also applies to profile photos and story featured images. Server PHP limit may still be lower.
+Also enable in NewsPulse → Header.
+Also show on mobile
+Also updates WordPress Settings → General → Membership.
+Always required
+Always shown
+An error occurred.
+Analytics
+Analytics loads after consent — OK if required. Consider lighter tag.
+Appearance → Customize → NewsPulse Design
+Apply via WhatsApp
+Approved comments
+Archive
+Archive — below title
+Archive Ad
+Are you sure you want to log out?
+Article back button
+Article navigation
+Articles
+Articles by %s
+Articles tagged with %s
+Ask an admin to reset your password from Users in WordPress admin.
+Attribution
+Author Photo
+Author photos
+Auto ads
+Availability note
+Back to Homepage
+Back to sign in
+Back to top
+Background
+Background secondary
+Background tertiary
+Banner image ID
+Banner link (optional)
+Banner style
+Banner type
+Basic details
+Beats covered daily
+Become a member and read without limits.
+Below-fold images defer until needed.
+Bento — mixed-size tiles
+Bio
+Block uploads larger than the limit below (Media Library + theme uploads)
+Body Font
+Body text
+Border color
+Bottom left
+Bottom right
+Box description
+Box title
+Brand tagline
+Breadcrumbs
+Breaking
+Breaking bar, search, navigation
+Breaking item count
+Breaking labels
+Breaking news ticker
+Built-in sidebar blocks. Additional widgets: Appearance → Widgets → Sidebar.
+Button color
+Button label
+Button link
+Button text
+By
+By %s
+Cache & Storage
+Call-to-action strip
+CAPTCHA provider loads on sign-in only.
+Card grid
+Cards — spaced slides with shadow
+Careers
+Carousel post count
+Carousel style
+categories
+Categories: Posts → Categories · Menus: Appearance → Menus
+Category
+Category accent colors
+Category blocks
+Category slugs
+Category slugs for footer “Sections” links.
+Change location
+Changes apply after you save this tab.
+Chat on WhatsApp
+Chat with us
+Cinematic — tall + vignette
+City not found.
+Classic — rounded, contained
+Clear all guest activity? This cannot be undone.
+Clear log
+Clear sky
+Click the author name to edit
+Click Update User — the photo shows on all posts by that author
+Close
+Close menu
+Cloudflare Turnstile (recommended)
+Color
+Colors (Dark Mode)
+Colors (Light Mode)
+Comment
+comments
+Comments are closed.
+Community
+Compact — shorter hero
+Compact grid
+Company
+Company column
+Conditional plugin assets
+Contact
+Contact form
+Continue to write
+Controls the sign-in modal, registration form fields, and password reset by email.
+Convert new JPEG/PNG uploads to WebP (smaller files)
+Cookie consent
+Cookie consent banner
+Cookie Preferences
+Cookies Policy
+Copy link
+Copyright text
+Core — cannot be hidden
+Core Features → Story Submissions
+Core/membership CSS/JS only on posts, home, archives, profile, account, and exclusive pages.
+Could not create the About Us page. Check your permissions and try again.
+Could not find location.
+Countries
+Create / Update About Us Page
+Create / Update Legal Pages
+Create Account
+Create an account
+Create your account
+curated for you.
+Custom colors
+Custom scripts (optional)
+Custom sections
+Customize
+Daily briefing
+Dark
+Date & time bar
+Default category layout
+Default city
+Default for category blocks (override per block in the table below).
+Default slot ID
+Default Theme Mode
+Deferred JavaScript
+Dequeues block library styles on frontend.
+Description
+Design & typography
+Design matters
+Desktop placeholder
+Disable dashicons for visitors
+Disable emoji scripts
+Disable Heartbeat on frontend
+Disable under Weather widget below
+Disable wp-embed.js
+Disables oEmbed iframe helper on frontend.
+Display Ads
+Display name
+Display title
+Duration
+e.g. Trending Now
+Edge — wide cinematic slides
+Edit
+Edit <span class="screen-reader-text">%s</span>
+Edit page
+Editor’s pull quote
+Editorial
+Editorial — dense headline stack
+Education
+Elevated — shadow & hover lift
+Email
+Email address
+Email and password are required.
+Email changes require administrator approval. Contact the site admin to update your email.
+Email or username
+Enable
+Enable AdSense
+Enable all ads
+Enable banner
+Enable bookmark button (saved only for the signed-in user)
+Enable CAPTCHA
+Enable lightweight mode
+Enable like button
+Enable performance optimizations site-wide
+Enable share buttons
+Enable weather
+Enabled
+Enabled by default. Reduces scripts, CSS, and third-party requests for faster page loads.
+Enables defer JS, lazy images, and CSS preload.
+Enforce max file size
+Engagement bar
+Engagement bar, article back button
+Enter the email address on your account. We will send a link to reset your password.
+Essential only
+Estimated savings from active optimizations on a typical page view.
+Excellent
+Excerpt length
+Exclusive
+Explore Topics
+Extra tracking snippets (e.g. Meta Pixel) injected only after full consent. Admin only.
+Extra-large border radius (px)
+Fair
+Fallback menu categories
+Fallback menu pages
+faster interactivity (est.)
+Featured + list
+Featured + list (default)
+Featured carousel
+Featured Carousel on Homepage
+Featured Posts
+Featured posts carousel
+Featured video
+Features & Colors
+Fewer font weights (400/600/700).
+Fewer image sizes
+fewer requests
+Field
+Filmstrip — peek next slide
+Finding your area…
+First footer widget column.
+First homepage widget section.
+First name
+Floating button & contact CTAs
+Floating WhatsApp icon
+Foggy
+Follow us
+Fonts, colors, and layout density are controlled in %s for live preview.
+Footer
+Footer banner — Homepage exclusive
+Footer Column 1
+Footer Column 2
+Footer Column 3
+Footer Column 4
+Footer content
+Footer Copyright
+Footer Copyright Text
+Footer Menu
+Footer newsletter
+For first-time visitors, guess the city from their device time zone (no permission prompt)
+For security, password changes are handled by your site administrator.
+Forgot password?
+Form action URL (Mailchimp, etc.) — leave empty for placeholder
+Founded
+Fourth footer widget column.
+Framed — thick border & shadow
+Fresh Reads
+From AdSense → Account → Account information.
+Full bleed — edge-to-edge
+Full-width banner with headline, short text, and button.
+GA Measurement ID
+Gate ad zones
+Gate statistics
+Get rate cards, custom packages, and campaign ideas on WhatsApp.
+Get the morning briefing
+Glass — frosted frame & depth
+Glow — brand-colored shadow
+Go back
+Go deeper with Premium
+Go to slide %d
+Go to Users → All Users
+Good
+Google AdSense
+Google Analytics
+Google reCAPTCHA v2 (checkbox)
+Google reCAPTCHA v3 (invisible score)
+Got a story we should cover?
+Gradient card with email field — uses your site newsletter handler.
+Grid
+Guest
+Guest Activity
+Guest activity log cleared.
+hCaptcha
+Header
+Header & navigation
+Header Ad Banner
+Header banner (728×90)
+Header banners, in-content slots, and mobile sticky placements.
+Header bar
+Header Widget Area
+Header/sidebar weather triggers extra AJAX on page load.
+Heading Font
+Headline
+Heavy rain
+Hello, I am interested in advertising on your site.
+Hello, I would like to apply for a role at your newsroom.
+Hello, I would like to get in touch.
+Hero headline
+Hero headline & subtitle
+Hero subtitle
+Hero title (line 1)
+Hero title accent
+Hide advertisements until user accepts all cookies
+Home
+Home — before videos
+Home — Below Hero
+Home — below hero carousel
+Home — between categories
+Home — footer area
+Home — in-content
+Home — Sidebar / Rail
+Home — sidebar bottom (300×250)
+Home — sidebar middle (300×250)
+Home — sidebar top (300×600)
+Homepage
+Homepage full-width banner
+Homepage Section 1
+Homepage Section 2
+Homepage Section 3
+Homepage sections
+Horizontal scroll
+Horizontal scroll cards
+Hover & mouse effects
+Hover lift — slides rise on mouse-over
+How see-through the button is while reading (hover/focus goes to full opacity).
+How story submissions work
+Huge originals are scaled down to this width on upload (WordPress “big image” handling).
+Idle opacity
+Image
+Image (media ID)
+Import Full Demo
+In-article sponsor — Single post placement
+In-Content Ad
+Incorrect password. Please try again.
+Independent news, written for people who want the full story without the noise.
+Individual ad zones
+Install at server / plugin level
+Interactive — cursor glow on hover
+Interactive pills linking to category archives — comma-separated slugs.
+Invalid request.
+IP (hashed)
+Join
+Join a newsroom built for the next generation.
+Join to save likes, follow stories, and submit news.
+Join today
+JPG, PNG, GIF, or WebP. Max 2 MB.
+Jump to setting
+Ken Burns — slow zoom on image
+Label next to icon (desktop)
+Label when collapsed:
+Large border radius (px)
+Large quote block with attribution and optional link.
+Last name
+Last updated: %s
+Latest
+Latest News
+Latest news and articles in %s
+Latest news grid
+Latest post count
+Latest posts
+Latest section layout
+Latitude (optional)
+Layout
+Layout & Features
+Lazy CAPTCHA loading
+Lazy-loaded images
+Leave a Comment
+Leave a Comment<span class="screen-reader-text"> on %s</span>
+Leave blank to use the main number
+Leave empty for default “© YEAR Site Name”. Also editable in Appearance → Customize → Footer.
+Leave empty for default. HTML allowed.
+Leave empty to use template default
+Legal
+Legal pages
+Less scroll animation work on the main thread.
+Let visitors pick their own city or use their device location
+Lift — cards & slides rise (default)
+Light
+Light drizzle
+Lightweight mode
+Like signals
+Liked Posts
+Liked: %s
+Link label
+Links
+List rows only
+LIVE
+Live coverage
+Load AdSense auto ads site-wide (enable Auto ads in your AdSense dashboard too)
+Load CAPTCHA scripts only when sign-in modal opens
+Load core plugin JS/CSS only on posts and submission pages
+Load Google Analytics only after “Accept all cookies”
+Loading forecast…
+Loading...
+Location permission denied — search your city instead.
+Location search is disabled.
+Log entries
+Log Out
+Login & sign up
+Login & signup CAPTCHA
+Logo mark (no custom logo)
+Longitude (optional)
+Magazine — lead story + grid
+Magazine — tall hero, bold titles
+Main Menu
+Mainly clear
+Manage cookie preferences
+Manage Users
+Manage your cookie preferences:
+Max scaled width (px)
+Max upload size (MB)
+Media uploads
+Member
+Member since
+Member since %s
+Membership conditional assets
+Membership upgrade popup
+Menu
+Message
+Message us directly — we usually reply within one business day.
+Mid-page ad after category #
+Mid-page banner — high visibility
+min
+min read
+Minimal — slim strip
+Minimum score (0.1–1.0). Default 0.5. Only used for reCAPTCHA v3.
+Mobile menu
+Mobile placeholder
+Mobile sticky — collapse button
+Mobile Sticky Ad
+Mobile sticky bottom
+Mon–Sat, 10am–7pm IST
+Monthly readers
+My Activity
+Name
+Native content crafted with our editorial team.
+Needs work
+NeoNews
+NeoNews Accent
+NeoNews Full Width
+NeoNews Primary
+NeoNews Secondary
+NeoNews:
+Newer Comments &rarr;
+News should inform, not overwhelm.
+Newsletter
+Newsletter signup strip
+NewsPulse
+NewsPulse Design
+NewsPulse Settings
+NewsPulse styles preload without render block.
+Next
+Next slide
+No account found with that email. Please sign up to create one.
+No account found with that username or email.
+No block editor CSS
+No comments yet.
+No dashicons (guests)
+No emoji scripts
+No forecast data.
+No guest activity recorded yet.
+No Heartbeat (frontend)
+No matching city found.
+No matching settings on this tab.
+No optimizations active yet. Enable lightweight mode below.
+No photo selected
+No photo was uploaded.
+No posts found.
+No posts yet.
+No wp-embed.js
+Non-blocking CSS
+None — static (no extra motion)
+Notes
+Nothing else to optimize in NewsPulse settings.
+Nothing Found
+Nothing here yet — start exploring!
+Number for this page
+Number of posts
+Occupation
+On
+One field per line:
+One link per line: Title | https://url
+One per line.
+One per line: slug:#hexcolor. Overrides default category bar colors on homepage.
+Only generate theme sizes (featured, card, thumb) + thumbnail/medium/large
+Open cookie banner
+Open WhatsApp
+Optimized Google Fonts
+Optional — e.g. route Advertise to your sales team and Careers to HR.
+Optional link
+Optional section heading
+Optional. Shown under each WhatsApp button.
+Or use the lost password link if enabled on login.
+Order restored — save to apply
+Original video reporting
+Our editors review every story before it goes live.
+Our mission
+Our Story
+Our Values
+Overcast
+Overlay — text on image (default)
+Overlay — title on image
+Page
+Page cache plugin
+Page Not Found
+Page slugs for footer “Company” links. Create pages in Pages → Add New.
+Pages:
+Partly cloudy
+Password
+Password & security
+Password must be at least 8 characters.
+Password reset email sent. Check your inbox and follow the link to choose a new password.
+Pause view/share counting until user accepts all cookies
+Performance (lightweight mode)
+Performance Score
+Per-visitor weather
+Phone number
+Phone updates may require admin verification on some sites.
+Photo
+Photo must be smaller than %s MB.
+Pitch — badge
+Pitch — box description
+Pitch — box title
+Pitch — bullet points
+Pitch — button (can submit)
+Pitch — button (locked)
+Pitch — heading
+Pitch — intro text
+Pitch — locked message
+Pitch a story
+Pitches are reviewed under
+Pitching stories is a Premium member feature.
+Platform
+Platform control center — site features, homepage, and integrations
+Platform Settings
+Play video: %s
+Please choose a username.
+Please complete the CAPTCHA verification.
+Please enter a valid email address.
+Please enter your username and password.
+Please fill in %s.
+Please sign in to like posts.
+Please sign in to save posts.
+Please upload a JPG, PNG, GIF, or WebP image.
+Polaroid — framed print style
+Poor
+Popular Articles
+Position
+Post
+Post & engagement features
+Post likes
+Post shares
+Post sharing
+Posted in
+Posts
+Posts from category or tag
+Posts layout
+Posts navigation
+Posts per category
+Posts Per Row (Desktop)
+Prefilled message
+Premium
+Premium Member
+Premium placement in our daily digest.
+Press
+Previous
+Previous slide
+Primary
+Primary / Brand
+Primary Menu
+Privacy
+Privacy Policy
+Profile
+Profile photo
+Profile photo removed
+Profile photo updated
+Profile updated successfully.
+Profile URLs
+Promo split (image + CTA)
+Protect login
+Protect registration
+Provider
+Published posts
+Publisher ID
+Quick link cards
+Quote
+Rain
+Reach millions of engaged readers.
+Read more
+Reader Tipline
+readers, members, and contributors together
+Reading speed
+Ready-made template
+reCAPTCHA v3 threshold
+Recently Read
+Recommendations
+Recommended: square image, at least 200×200 px.
+Reduce scroll/motion animations
+Reduced motion
+Registration is currently disabled.
+Related Articles
+Remember me
+Remove
+Remove block editor CSS on frontend
+Remove from favorites
+Remove photo
+Removes admin icon font for visitors.
+Removes WordPress emoji JS and CSS.
+Reporters worldwide
+Require verification on login and/or registration
+Required
+Requires “Post shares” enabled under Features & Colors. Does not need a number.
+Requires WordPress 6.1+. Existing files are not converted.
+Reset password via email
+Reset to default
+Reset to the default homepage section sequence
+Reset your password
+Restore default order
+Review in Cookie consent section
+Right rail ad on homepage (desktop).
+Save
+Save / favorites
+Save as WebP
+Save profile
+Save settings
+Save to favorites
+Saved
+Saved / Favorites
+Saved only on this device. Never shared.
+Saved: %s
+Scroll left
+Scroll right
+Scroll to “Author Photo” and upload or select an image
+Scrollable content
+Search
+Search bar
+Search city…
+Search options on this tab…
+Search placeholders
+Search Results
+Search Results for: %s
+Search stories, topics, authors…
+Search stories…
+Search unavailable, try again.
+Search...
+Second footer widget column.
+Second homepage widget section.
+Secondary / Dark text
+Secret key
+Section kind
+Section order
+Sections
+Sections column
+Sections, layouts, custom blocks
+See all
+See plans
+Select author photo
+Send a message
+Send Message
+Send reset link
+Send your portfolio or ask about open roles — our hiring team is on WhatsApp.
+Session expired — please try again.
+Set banner in NewsPulse → Settings
+Settings sections
+Shape and effect of the homepage top banner.
+Share on Facebook
+Share on LinkedIn
+Share on Twitter
+Share on WhatsApp
+Share via Email
+Share:
+Shared Posts
+Shared: %s
+Shine — light sweep on hover
+Short description
+Short text
+Show “Pitch a story” section
+Show a collapse / expand toggle on the mobile sticky ad banner
+Show a floating WhatsApp icon on pages where WhatsApp is enabled below
+Show ad zones site-wide (uncheck to hide ALL ads)
+Show bottom cookie consent bar
+Show breaking news bar (mark posts as breaking in editor)
+Show category grid sections
+Show category topic pills
+Show featured carousel (mark posts in editor)
+Show full-width banner on homepage
+Show heading above block
+Show hero text block
+Show latest news grid
+Show less
+Show like/share bar on single posts
+Show live date and time
+Show live date and time in header
+Show newsletter box in homepage sidebar
+Show newsletter form in footer
+Show on sign-up
+Show password
+Show search in header
+Show Sign Up tab and registration buttons
+Show trending posts widget
+Show user menu and login
+Show video section
+Show view counts on cards and meta lines
+Show weather in header bar and sidebar
+Show weather in sidebar
+Show WhatsApp contact on the %s page
+Showers
+Sidebar
+Sidebar — all pages with sidebar
+Sidebar Ad
+Sidebar newsletter
+Sidebar widgets
+Side-by-side promo with button — great for memberships or apps.
+Sign In
+Sign in to like
+Sign in to pitch
+Sign in to pitch your story.
+Sign in to save
+Sign in to track your reading, likes, and comments.
+Sign in to view your account
+Sign up
+Signed in successfully!
+Sign-in / account menu
+Sign-in modal and wp-login.php
+Sign-up fields
+Sign-up modal and wp-login.php register
+Single Post
+Single post — after article
+Single Post Ad
+Single YouTube embed with title and blurb.
+Site key
+Skip Google Fonts (fastest first paint)
+Skip to content
+Skips extra WordPress sizes (e.g. 1536×1536, medium_large) to save disk space.
+Skips Google Fonts network requests.
+Slug
+Smart asset loading
+Smart reporting from every beat. No noise, no filler — just signal.
+Snow
+Social icons in footer
+Social icons in header date/time bar
+Social icons on Contact page
+Social media
+Social media & WhatsApp
+Social, newsletter, legal links
+Sorry, but nothing matched your search terms. Please try again with different keywords.
+Source
+Split — image + text side by side
+Sponsored content — Advertise with us
+Sponsored Stories
+Spotlight — cursor light on banner & cards
+Spotlight — soft radial vignette
+Start with a headline — you will write the full story on the next page.
+Stat 1 — label
+Stat 1 — number
+Stat 2 — label
+Stat 2 — number
+Stat 3 — label
+Stat 3 — number
+Stat 4 — label
+Stat 4 — number (optional)
+Stats highlight bar
+Stay in the loop
+Sticky bottom ad on mobile only.
+Stops polling AJAX on public pages.
+Stored encrypted when NeoNews Security encryption is enabled.
+stories you actually want to read
+Story headline
+Story Submissions
+Subscribe
+Subscriber
+Support independent journalism
+System fonts
+Tag
+Tagged
+Talk to our ad team
+Tell us about the story…
+Template design
+Terms of Service
+Text already typed in the visitor’s WhatsApp when they open the chat.
+Text muted
+Text primary
+Text secondary
+Thank you! Your message has been sent.
+That email is already registered. Try signing in or reset your password.
+That username is already taken.
+That username is already taken. Please choose another.
+Theater — large lead + row
+Theme scripts load without blocking HTML parse.
+Third footer widget column.
+Third homepage widget section.
+This author has not published any articles yet.
+This file is too large. Maximum upload size is %s MB (NewsPulse → Platform → Media uploads).
+Thunderstorm
+Time
+Tip: choose “Ready-made template” and pick a design — fill in text only.
+Title
+Toggle dark mode
+Top stories in your inbox — free, unsubscribe anytime.
+Topic chips (categories)
+Topics
+Track your reading history, likes, comments, and shares.
+transfer saved
+Trim WordPress bloat
+Truth first
+Tune popup delay in Membership settings
+Turn on the master performance switch first.
+Type
+Type at least 2 letters.
+Types: text, email, tel, textarea. Required: 1 or 0. Saved to user profile as nn_reg_meta_key.
+Typography
+Unauthorized
+Unlock exclusive analysis and ad-light reading.
+Unlock with Premium
+Up to ~%d KB
+Up to four numbers that count up when scrolled into view.
+Updated %d legal pages.
+Upload / select photo
+Upload a display photo for each author (e.g. Alex Rivera) from the WordPress user profile.
+Upload a display photo for this author. It appears on posts next to “By Author Name”.
+Upload in Media Library and paste attachment ID here.
+Upload photo
+Use Google AdSense for ad zones
+Use LiteSpeed Cache, WP Rocket, or similar for HTML caching.
+Use my location
+Use photo
+Used when no Primary Menu is assigned (Appearance → Menus).
+User logs in with email or username
+Username
+Username can only contain letters, numbers, spaces, _, -, and .
+Username is available!
+Username must be at least 3 characters.
+Users
+Variable
+verified reporting you can trust
+Very good
+Video category slug
+Video count
+Video section sponsor
+Video spotlight
+Videos layout
+Videos section
+View About Us page
+View All
+View all %d
+View all posts
+View counts in meta
+View my activity →
+View site
+views
+Watch
+Watch / Videos
+Watch now
+Watch section subtitle
+Watch section title
+We use cookies
+We would love to hear from you.
+Weather
+Weather service unavailable.
+Weather widget
+Weather, fresh reads, topics
+Weather…
+WebP is not supported by your PHP image library on this environment. Leave unchecked.
+Website
+Welcome back
+WhatsApp
+WhatsApp contact
+WhatsApp number
+WhatsApp number, page chat buttons and the floating icon are configured in the
+WhatsApp share button on posts
+WhatsApp tab
+Where to show
+Wide banner directly below the featured carousel.
+Widget title
+WordPress page
+words
+words per minute
+Write it up and send it to our editors — approved stories go live on the site with your name.
+You have been logged out successfully.
+Your area
+Your comment is awaiting moderation.
+Your Comments
+Your email
+Your email address
+Your Google Analytics 4 ID (starts with G-). Leave empty to skip analytics.
+Your message…
+Your name
+Your reading activity
+Your story headline…
+YouTube URL
+YouTube video
+Zoom — image zoom on hover

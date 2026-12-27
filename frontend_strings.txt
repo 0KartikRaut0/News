@@ -1,0 +1,272 @@
+﻿ · 
+&larr; Older Comments
+(uncheck to auto-generate username from email)
+, 
+© %1$s %2$s. All rights reserved.
+300×250 — Sidebar bottom
+300×250 — Sidebar mid
+300×600 — Sidebar placement
+320×50 — Mobile sticky placement
+3–60 characters: letters, numbers, _ - .
+728×90 — Archive listing placement
+728×90 — Premium homepage placement
+728×90 leaderboard — Header placement
+728x90 or responsive ad below navigation.
+About Us
+Accept all cookies
+Account created successfully!
+Ad
+Ad above site footer on homepage.
+Ad after article content on single posts.
+Ad below archive title on category/tag pages.
+Ad between category blocks on homepage.
+Ad in the sidebar on archive and other pages.
+Ad slot above the Watch / Videos section.
+Ad slot between homepage sections.
+Additional fields
+Advertisement — add your ad widget in Appearance → Widgets
+All news
+Allow registration
+Already have an account?
+Also updates WordPress Settings → General → Membership.
+Always required
+Always shown
+Archive Ad
+Articles
+Articles by %s
+Back to Homepage
+Back to sign in
+Back to top
+Beats covered daily
+Breadcrumbs
+Breaking
+By
+By %s
+City not found.
+Clear sky
+Close
+Close menu
+Comment
+comments
+Comments are closed.
+Community
+Company
+Contact form
+Cookie consent
+Cookie Preferences
+Cookies Policy
+Copy link
+Core — cannot be hidden
+Could not find location.
+Create Account
+Create an account
+Create your account
+Daily briefing
+Design matters
+Duration
+Edit <span class="screen-reader-text">%s</span>
+Editorial
+Education
+Email
+Email address
+Email and password are required.
+Email or username
+Essential only
+Explore Topics
+Featured Posts
+Field
+First name
+Foggy
+Follow us
+Footer banner — Homepage exclusive
+Forgot password?
+Founded
+Fresh Reads
+Go to slide %d
+Guest
+Header Ad Banner
+Heavy rain
+Home
+Home — Before Videos
+Home — Below Hero
+Home — Between Categories
+Home — Footer Area
+Home — Sidebar / Rail
+How story submissions work
+In-article sponsor — Single post placement
+In-Content Ad
+Incorrect password. Please try again.
+Invalid request.
+Join
+Join to save likes, follow stories, and submit news.
+Last name
+Latest
+Latest News
+Leave a Comment
+Leave a Comment<span class="screen-reader-text"> on %s</span>
+Legal
+Light drizzle
+Liked Posts
+Liked: %s
+LIVE
+Loading forecast…
+Location search is disabled.
+Log Out
+Login & sign up
+Mainly clear
+Manage cookie preferences
+Member
+Member since %s
+Menu
+Message
+Mid-page banner — high visibility
+min
+min read
+Mobile menu
+Mobile Sticky Ad
+Monthly readers
+My Activity
+Name
+Newer Comments &rarr;
+Next
+Next slide
+No account found with that email. Please sign up to create one.
+No account found with that username or email.
+No comments yet.
+No forecast data.
+No posts found.
+No posts yet.
+Notes
+Nothing Found
+Nothing here yet — start exploring!
+Occupation
+One field per line:
+Our editors review every story before it goes live.
+Our Story
+Our Values
+Overcast
+Page Not Found
+Pages:
+Partly cloudy
+Password
+Password must be at least 8 characters.
+Play video: %s
+Please choose a username.
+Please enter a valid email address.
+Please enter your username and password.
+Please fill in %s.
+Please sign in to like posts.
+Please sign in to save posts.
+Popular Articles
+Posted in
+Premium
+Premium Member
+Press
+Previous
+Previous slide
+Primary
+Privacy
+Profile
+Rain
+Read more
+readers, members, and contributors together
+Recently Read
+Registration is currently disabled.
+Related Articles
+Remember me
+Remove from favorites
+Reporters worldwide
+Required
+Reset your password
+Right rail ad on homepage (desktop).
+Save
+Save to favorites
+Saved
+Saved / Favorites
+Saved: %s
+Search
+Search Results
+Search Results for: %s
+Search stories, topics, authors…
+Search stories…
+Search unavailable, try again.
+Search...
+Sections
+See all
+Send a message
+Send Message
+Send reset link
+Session expired — please try again.
+Share on Facebook
+Share on LinkedIn
+Share on Twitter
+Share on WhatsApp
+Share via Email
+Share:
+Shared Posts
+Shared: %s
+Show less
+Show on sign-up
+Show password
+Show Sign Up tab and registration buttons
+Showers
+Sidebar Ad
+Sign in
+Sign in to like
+Sign in to pitch
+Sign in to pitch your story.
+Sign in to save
+Sign in to track your reading, likes, and comments.
+Sign in to view your account
+Sign up
+Signed in successfully!
+Sign-up fields
+Single Post Ad
+Skip to content
+Snow
+Sponsored content — Advertise with us
+Sticky bottom ad on mobile only.
+stories you actually want to read
+Story headline
+Subscriber
+Tagged
+Tell us about the story…
+Thank you! Your message has been sent.
+That email is already registered. Try signing in or reset your password.
+That username is already taken.
+That username is already taken. Please choose another.
+This author has not published any articles yet.
+Thunderstorm
+Toggle dark mode
+Track your reading history, likes, comments, and shares.
+Truth first
+Type at least 2 letters.
+User logs in with email or username
+Username
+Username can only contain letters, numbers, spaces, _, -, and .
+Username is available!
+Username must be at least 3 characters.
+Variable
+verified reporting you can trust
+Video section sponsor
+View All
+View all %d
+View all posts
+views
+We use cookies
+We would love to hear from you.
+Weather
+Weather service unavailable.
+Weather…
+Website
+Welcome back
+Wide banner directly below the featured carousel.
+You have been logged out successfully.
+Your Comments
+Your email address
+Your message…
+Your name
+Your reading activity
+Your story headline…
+YouTube URL
+YouTube Video

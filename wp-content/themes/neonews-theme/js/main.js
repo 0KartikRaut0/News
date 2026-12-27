@@ -809,7 +809,7 @@
             var close = document.createElement('button');
             close.type = 'button';
             close.className = 'nn-watch-player-close';
-            close.setAttribute('aria-label', 'Close video');
+            close.setAttribute('aria-label', neonewsData.i18n.closeVideo || 'Close video');
             close.innerHTML = '&times;';
             close.addEventListener('click', function(e) {
                 e.stopPropagation();
@@ -926,7 +926,7 @@
         function showGuestEngageToast(anchorEl, opts) {
             opts = opts || {};
             var icon = opts.icon || '❤️';
-            var msg = opts.message || 'Sign in to like this post';
+            var msg = opts.message || (neonewsData.i18n.signInToLike || 'Sign in to like this post');
             // Remove any existing toast.
             var old = document.getElementById('nn-guest-like-toast');
             if (old) { old.remove(); }
@@ -940,7 +940,7 @@
             toast.innerHTML =
                 '<span class="nn-gt-icon">' + icon + '</span>' +
                 '<span class="nn-gt-msg">' + msg + '</span>' +
-                '<button type="button" class="nn-gt-cta nn-open-login">Sign in</button>' +
+                '<button type="button" class="nn-gt-cta nn-open-login">' + (neonewsData.i18n.signIn || 'Sign in') + '</button>' +
                 '<button type="button" class="nn-gt-close" aria-label="Close">×</button>';
 
             // Position near the button.
@@ -978,7 +978,7 @@
 
                 // ── Guest user ───────────────────────────────────────────
                 if (likeBtn.classList.contains('nn-like-btn-guest')) {
-                    showGuestEngageToast(likeBtn, { icon: '❤️', message: 'Sign in to like this post' });
+                    showGuestEngageToast(likeBtn, { icon: '❤️', message: neonewsData.i18n.signInToLike || 'Sign in to like this post' });
                     // Track interest silently.
                     var gfd = new FormData();
                     gfd.append('action', 'neonews_guest_like');
@@ -1032,7 +1032,7 @@
                 if (!favPostId) { return; }
 
                 if (favBtn.classList.contains('nn-fav-btn-guest')) {
-                    showGuestEngageToast(favBtn, { icon: '🔖', message: 'Sign in to save this post' });
+                    showGuestEngageToast(favBtn, { icon: '🔖', message: neonewsData.i18n.signInToSave || 'Sign in to save this post' });
                     return;
                 }
 
@@ -1052,11 +1052,11 @@
                     var isFaved = !!data.data.favorited;
                     favBtn.classList.toggle('favorited', isFaved);
                     favBtn.setAttribute('aria-pressed', isFaved ? 'true' : 'false');
-                    favBtn.setAttribute('aria-label', isFaved ? 'Remove from favorites' : 'Save to favorites');
-                    favBtn.setAttribute('title', isFaved ? 'Saved' : 'Save');
+                    favBtn.setAttribute('aria-label', isFaved ? (neonewsData.i18n.removeFromFav || 'Remove from favorites') : (neonewsData.i18n.saveToFav || 'Save to favorites'));
+                    favBtn.setAttribute('title', isFaved ? (neonewsData.i18n.saved || 'Saved') : (neonewsData.i18n.save || 'Save'));
                     var labelEl = favBtn.querySelector('.nn-fav-label');
                     if (labelEl) {
-                        labelEl.textContent = isFaved ? 'Saved' : 'Save';
+                        labelEl.textContent = isFaved ? (neonewsData.i18n.saved || 'Saved') : (neonewsData.i18n.save || 'Save');
                     }
                     var favSvg = favBtn.querySelector('svg');
                     if (favSvg) {
@@ -1086,10 +1086,10 @@
 
                 function markCopied() {
                     copyBtn.textContent = '✓';
-                    copyBtn.setAttribute('aria-label', 'Copied!');
+                    copyBtn.setAttribute('aria-label', neonewsData.i18n.copied || 'Copied!');
                     setTimeout(function() {
                         copyBtn.textContent = originalText;
-                        copyBtn.setAttribute('aria-label', 'Copy link');
+                        copyBtn.setAttribute('aria-label', neonewsData.i18n.copyLink || 'Copy link');
                     }, 2000);
                 }
 
