@@ -62,29 +62,6 @@ class NeoNews_Expiry_Scheduler {
 			$post_id = self::find_post_id_from_uri();
 		}
 
-		// TEMP DEBUG — writes to wp-content/nn-expiry-debug.log
-		global $wpdb;
-		$raw_uri2   = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore
-		$path2      = strtok( (string) parse_url( $raw_uri2, PHP_URL_PATH ), '?' );
-		$segs2      = array_values( array_filter( explode( '/', $path2 ) ) );
-		$slug_tried = ! empty( $segs2 ) ? rawurldecode( end( $segs2 ) ) : '';
-		global $wp;
-		$qv_name    = $wp->query_vars['name'] ?? '';
-		file_put_contents(
-			WP_CONTENT_DIR . '/nn-expiry-debug.log',
-			date( 'Y-m-d H:i:s' ) . ' | URI=' . $raw_uri2
-			. ' | is_404=' . ( is_404() ? '1' : '0' )
-			. ' | is_singular=' . ( is_singular( 'post' ) ? '1' : '0' )
-			. ' | qv_name=' . $qv_name
-			. ' | slug_tried=' . $slug_tried
-			. ' | post_id=' . $post_id
-			. ' | META_DONE=' . ( $post_id ? get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, true ) : 'n/a' )
-			. ' | post_status=' . ( $post_id ? get_post_status( $post_id ) : 'n/a' )
-			. ' | db_check_exact=' . (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name=%s AND post_type='post' LIMIT 1", $slug_tried ) )
-			. ' | db_check_trashed=' . (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name=%s AND post_type='post' LIMIT 1", $slug_tried . '__trashed' ) )
-			. "\n",
-			FILE_APPEND
-		);
 
 		if ( ! $post_id ) {
 			return;
