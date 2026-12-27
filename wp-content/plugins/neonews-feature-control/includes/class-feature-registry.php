@@ -101,15 +101,6 @@ class NeoNews_FC_Feature_Registry {
 				'key'         => 'show_header_auth',
 			),
 			array(
-				'id'          => 'header_profile_icon',
-				'group'       => 'header',
-				'icon'        => '🖼️',
-				'title'       => __( 'Profile icon (avatar)', 'neonews-feature-control' ),
-				'description' => __( 'Show the user avatar / profile icon in the header when logged in.', 'neonews-feature-control' ),
-				'source'      => 'platform',
-				'key'         => 'show_header_profile_icon',
-			),
-			array(
 				'id'          => 'theme_toggle',
 				'group'       => 'header',
 				'icon'        => '🌓',

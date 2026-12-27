@@ -346,7 +346,6 @@ function neonews_header_user_menu() {
     if ( is_user_logged_in() ) {
         $user = wp_get_current_user();
         $account_url = neonews_get_account_url();
-        $show_profile_icon = neonews_is_feature_enabled( 'show_header_profile_icon' );
         $avatar = get_avatar( $user->ID, 32 );
         if ( class_exists( 'NeoNews_Membership_Display' ) ) {
             $avatar = NeoNews_Membership_Display::wrap_avatar_with_badge( $avatar, $user->ID );
@@ -354,9 +353,7 @@ function neonews_header_user_menu() {
         ?>
         <div class="nn-user-menu">
             <button type="button" class="nn-user-toggle" aria-expanded="false" aria-haspopup="true">
-                <?php if ( $show_profile_icon ) : ?>
                 <?php echo $avatar; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                <?php endif; ?>
                 <span class="nn-user-name"><?php echo esc_html( $user->display_name ); ?></span>
             </button>
             <ul class="nn-user-dropdown">
