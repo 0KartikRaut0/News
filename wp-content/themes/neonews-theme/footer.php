@@ -22,9 +22,87 @@ if ( empty( $copyright ) && ! empty( $settings['footer_copyright'] ) ) {
         <div class="nn-container">
             <div class="nn-footer-grid nn-footer-pulse-grid">
                 <div class="nn-footer-brand">
-                    <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nn-footer-logo">
-                        <span class="nn-logo-mark" aria-hidden="true"><?php echo esc_html( neonews_get_setting( 'logo_mark', '✦' ) ); ?></span>
-                        <span><?php bloginfo( 'name' ); ?></span>
+                    <?php
+                    // Footer logo — mirrors the header logo logic, uses footer_logo_* settings keys.
+                    $nn_fl_height          = (int)    neonews_get_setting( 'footer_logo_height',          50 );
+                    $nn_fl_name_text       = (string) neonews_get_setting( 'footer_logo_name_text',       '' );
+                    $nn_fl_name_size       = (int)    neonews_get_setting( 'footer_logo_name_size',       20 );
+                    $nn_fl_name_font       = (string) neonews_get_setting( 'footer_logo_name_font',       'inherit' );
+                    $nn_fl_name_align      = (string) neonews_get_setting( 'footer_logo_name_align',      'left' );
+                    $nn_fl_name_bold       = (bool)   neonews_get_setting( 'footer_logo_name_bold',       0 );
+                    $nn_fl_name_underline  = (bool)   neonews_get_setting( 'footer_logo_name_underline',  0 );
+                    $nn_fl_name_color      = (string) neonews_get_setting( 'footer_logo_name_color',      '' );
+                    $nn_fl_name_color_dark = (string) neonews_get_setting( 'footer_logo_name_color_dark', '' );
+                    $nn_fl_tag_text        = (string) neonews_get_setting( 'footer_logo_tagline_text',    '' );
+                    $nn_fl_tag_size        = (int)    neonews_get_setting( 'footer_logo_tagline_size',    11 );
+                    $nn_fl_tag_font        = (string) neonews_get_setting( 'footer_logo_tagline_font',    'inherit' );
+                    $nn_fl_tag_align       = (string) neonews_get_setting( 'footer_logo_tagline_align',   'left' );
+                    $nn_fl_tag_bold        = (bool)   neonews_get_setting( 'footer_logo_tagline_bold',    0 );
+                    $nn_fl_tag_underline   = (bool)   neonews_get_setting( 'footer_logo_tagline_underline', 0 );
+                    $nn_fl_tag_color       = (string) neonews_get_setting( 'footer_logo_tagline_color',   '' );
+                    $nn_fl_tag_color_dark  = (string) neonews_get_setting( 'footer_logo_tagline_color_dark', '' );
+
+                    $nn_fl_name_style = implode( ';', array_filter( array(
+                        'font-size:'   . $nn_fl_name_size . 'px',
+                        'font-family:' . $nn_fl_name_font,
+                        'text-align:'  . $nn_fl_name_align,
+                        $nn_fl_name_bold      ? 'font-weight:700'           : 'font-weight:400',
+                        $nn_fl_name_underline ? 'text-decoration:underline' : '',
+                    ) ) );
+                    $nn_fl_tag_style = implode( ';', array_filter( array(
+                        'font-size:'   . $nn_fl_tag_size . 'px',
+                        'font-family:' . $nn_fl_tag_font,
+                        'text-align:'  . $nn_fl_tag_align,
+                        $nn_fl_tag_bold      ? 'font-weight:700'           : 'font-weight:400',
+                        $nn_fl_tag_underline ? 'text-decoration:underline' : '',
+                    ) ) );
+
+                    // CSS custom properties for light/dark color (footer-scoped to avoid clashing with header).
+                    if ( $nn_fl_name_color || $nn_fl_name_color_dark || $nn_fl_tag_color || $nn_fl_tag_color_dark ) :
+                        $nn_fl_lc  = $nn_fl_name_color      ?: 'var(--nn-heading-color,#fff)';
+                        $nn_fl_lcd = $nn_fl_name_color_dark  ?: 'var(--nn-heading-color,#fff)';
+                        $nn_fl_tc  = $nn_fl_tag_color        ?: 'var(--nn-text-secondary,#aaa)';
+                        $nn_fl_tcd = $nn_fl_tag_color_dark   ?: 'var(--nn-text-secondary,#888)';
+                        echo '<style id="nn-footer-logo-colors">'
+                            . '.nn-footer-brand .nn-logo-name{color:' . esc_attr( $nn_fl_lc ) . '}'
+                            . '.nn-footer-brand .nn-logo-tagline{color:' . esc_attr( $nn_fl_tc ) . '}'
+                            . ( ( $nn_fl_name_color_dark || $nn_fl_tag_color_dark )
+                                ? '@media(prefers-color-scheme:dark){'
+                                  . '.nn-footer-brand .nn-logo-name{color:' . esc_attr( $nn_fl_lcd ) . '}'
+                                  . '.nn-footer-brand .nn-logo-tagline{color:' . esc_attr( $nn_fl_tcd ) . '}'
+                                  . '}'
+                                  . '.dark-mode .nn-footer-brand .nn-logo-name,.nn-dark-mode .nn-footer-brand .nn-logo-name,[data-theme="dark"] .nn-footer-brand .nn-logo-name{color:' . esc_attr( $nn_fl_lcd ) . '}'
+                                  . '.dark-mode .nn-footer-brand .nn-logo-tagline,.nn-dark-mode .nn-footer-brand .nn-logo-tagline,[data-theme="dark"] .nn-footer-brand .nn-logo-tagline{color:' . esc_attr( $nn_fl_tcd ) . '}'
+                                : '' )
+                            . '</style>'; // phpcs:ignore
+                    endif;
+
+                    $nn_fl_has_text = ! empty( $nn_fl_name_text ) || ! empty( $nn_fl_tag_text );
+                    ?>
+                    <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nn-footer-logo nn-logo-img-wrap" rel="home">
+                        <?php if ( has_custom_logo() ) :
+                            $nn_fl_logo_id = get_theme_mod( 'custom_logo' );
+                            echo wp_get_attachment_image( $nn_fl_logo_id, 'full', false, array( // phpcs:ignore
+                                'style'   => 'height:' . $nn_fl_height . 'px;width:auto;display:block;',
+                                'loading' => 'lazy',
+                                'alt'     => get_bloginfo( 'name' ),
+                            ) );
+                        else : ?>
+                            <span class="nn-logo-mark" aria-hidden="true"><?php echo esc_html( neonews_get_setting( 'logo_mark', '✦' ) ); ?></span>
+                        <?php endif; ?>
+
+                        <?php if ( $nn_fl_has_text ) : ?>
+                        <span class="nn-logo-text-wrap">
+                            <?php if ( ! empty( $nn_fl_name_text ) ) : ?>
+                            <span class="nn-logo-name" style="<?php echo esc_attr( $nn_fl_name_style ); ?>"><?php echo esc_html( $nn_fl_name_text ); ?></span>
+                            <?php endif; ?>
+                            <?php if ( ! empty( $nn_fl_tag_text ) ) : ?>
+                            <span class="nn-logo-tagline" style="<?php echo esc_attr( $nn_fl_tag_style ); ?>"><?php echo esc_html( $nn_fl_tag_text ); ?></span>
+                            <?php endif; ?>
+                        </span>
+                        <?php elseif ( ! has_custom_logo() ) : ?>
+                        <span class="nn-logo-text"><?php bloginfo( 'name' ); ?></span>
+                        <?php endif; ?>
                     </a>
                     <?php if ( ! empty( $settings['footer_tagline'] ) ) : ?>
                         <p><?php echo esc_html( $settings['footer_tagline'] ); ?></p>

@@ -92,6 +92,7 @@ class NeoNews_Lang_Settings {
 		// Logo display options — stored inside platform settings array.
 		if ( function_exists( 'neonews_get_setting' ) ) {
 			$platform = get_option( 'neonews_platform_settings', array() );
+			// Header logo settings.
 			$platform['logo_height']            = max( 30, min( 150, intval( $_POST['nn_logo_height'] ?? 60 ) ) );
 			$platform['logo_name_text']         = sanitize_text_field( wp_unslash( $_POST['nn_logo_name_text'] ?? '' ) );
 			$platform['logo_name_size']         = max( 10, min( 80, intval( $_POST['nn_logo_name_size'] ?? 24 ) ) );
@@ -109,6 +110,24 @@ class NeoNews_Lang_Settings {
 			$platform['logo_tagline_underline']    = isset( $_POST['nn_logo_tagline_underline'] ) ? 1 : 0;
 			$platform['logo_tagline_color']        = sanitize_hex_color( $_POST['nn_logo_tagline_color'] ?? '' ) ?: '';
 			$platform['logo_tagline_color_dark']   = sanitize_hex_color( $_POST['nn_logo_tagline_color_dark'] ?? '' ) ?: '';
+			// Footer logo settings.
+			$platform['footer_logo_height']           = max( 30, min( 150, intval( $_POST['nn_footer_logo_height'] ?? 50 ) ) );
+			$platform['footer_logo_name_text']        = sanitize_text_field( wp_unslash( $_POST['nn_footer_logo_name_text'] ?? '' ) );
+			$platform['footer_logo_name_size']        = max( 10, min( 80, intval( $_POST['nn_footer_logo_name_size'] ?? 20 ) ) );
+			$platform['footer_logo_name_font']        = sanitize_text_field( wp_unslash( $_POST['nn_footer_logo_name_font'] ?? 'inherit' ) );
+			$platform['footer_logo_name_align']       = in_array( $_POST['nn_footer_logo_name_align'] ?? '', array( 'left','center','right' ), true ) ? $_POST['nn_footer_logo_name_align'] : 'left';
+			$platform['footer_logo_name_bold']        = isset( $_POST['nn_footer_logo_name_bold'] ) ? 1 : 0;
+			$platform['footer_logo_name_underline']   = isset( $_POST['nn_footer_logo_name_underline'] ) ? 1 : 0;
+			$platform['footer_logo_name_color']       = sanitize_hex_color( $_POST['nn_footer_logo_name_color'] ?? '' ) ?: '';
+			$platform['footer_logo_name_color_dark']  = sanitize_hex_color( $_POST['nn_footer_logo_name_color_dark'] ?? '' ) ?: '';
+			$platform['footer_logo_tagline_text']     = sanitize_text_field( wp_unslash( $_POST['nn_footer_logo_tagline_text'] ?? '' ) );
+			$platform['footer_logo_tagline_size']     = max( 8, min( 40, intval( $_POST['nn_footer_logo_tagline_size'] ?? 11 ) ) );
+			$platform['footer_logo_tagline_font']     = sanitize_text_field( wp_unslash( $_POST['nn_footer_logo_tagline_font'] ?? 'inherit' ) );
+			$platform['footer_logo_tagline_align']    = in_array( $_POST['nn_footer_logo_tagline_align'] ?? '', array( 'left','center','right' ), true ) ? $_POST['nn_footer_logo_tagline_align'] : 'left';
+			$platform['footer_logo_tagline_bold']     = isset( $_POST['nn_footer_logo_tagline_bold'] ) ? 1 : 0;
+			$platform['footer_logo_tagline_underline']= isset( $_POST['nn_footer_logo_tagline_underline'] ) ? 1 : 0;
+			$platform['footer_logo_tagline_color']    = sanitize_hex_color( $_POST['nn_footer_logo_tagline_color'] ?? '' ) ?: '';
+			$platform['footer_logo_tagline_color_dark']= sanitize_hex_color( $_POST['nn_footer_logo_tagline_color_dark'] ?? '' ) ?: '';
 			update_option( 'neonews_platform_settings', $platform );
 		}
 
@@ -348,6 +367,161 @@ JS;
 						</td>
 					</tr>
 				</table>
+
+				<?php
+				// Footer logo settings values.
+				$nn_footer_logo_height          = (int)    $g( 'footer_logo_height',          50 );
+				$nn_footer_logo_name_text       = (string) $g( 'footer_logo_name_text',       '' );
+				$nn_footer_logo_name_size       = (int)    $g( 'footer_logo_name_size',       20 );
+				$nn_footer_logo_name_font       = (string) $g( 'footer_logo_name_font',       'inherit' );
+				$nn_footer_logo_name_align      = (string) $g( 'footer_logo_name_align',      'left' );
+				$nn_footer_logo_name_bold       = (bool)   $g( 'footer_logo_name_bold',       0 );
+				$nn_footer_logo_name_underline  = (bool)   $g( 'footer_logo_name_underline',  0 );
+				$nn_footer_logo_name_color      = (string) $g( 'footer_logo_name_color',      '' );
+				$nn_footer_logo_name_color_dark = (string) $g( 'footer_logo_name_color_dark', '' );
+				$nn_footer_logo_tagline_text    = (string) $g( 'footer_logo_tagline_text',    '' );
+				$nn_footer_logo_tagline_size    = (int)    $g( 'footer_logo_tagline_size',    11 );
+				$nn_footer_logo_tagline_font    = (string) $g( 'footer_logo_tagline_font',    'inherit' );
+				$nn_footer_logo_tagline_align   = (string) $g( 'footer_logo_tagline_align',   'left' );
+				$nn_footer_logo_tagline_bold    = (bool)   $g( 'footer_logo_tagline_bold',    0 );
+				$nn_footer_logo_tagline_underline=(bool)   $g( 'footer_logo_tagline_underline',0 );
+				$nn_footer_logo_tagline_color   = (string) $g( 'footer_logo_tagline_color',   '' );
+				$nn_footer_logo_tagline_color_dark=(string)$g( 'footer_logo_tagline_color_dark','' );
+				?>
+
+				<hr style="margin:24px 0 16px;">
+				<h2 style="margin:0 0 4px;">🦶 <?php esc_html_e( 'Footer Logo', 'neonews-lang' ); ?></h2>
+				<p class="description" style="margin-bottom:12px;"><?php esc_html_e( 'Customise the logo that appears in the footer area independently from the header.', 'neonews-lang' ); ?></p>
+
+				<h3 style="margin:4px 0 2px;">📐 <?php esc_html_e( 'Footer Logo Image', 'neonews-lang' ); ?></h3>
+				<table class="form-table" style="margin-bottom:0;">
+					<tr>
+						<th style="width:200px;"><?php esc_html_e( 'Logo height (px)', 'neonews-lang' ); ?></th>
+						<td>
+							<input type="number" name="nn_footer_logo_height" value="<?php echo esc_attr( $nn_footer_logo_height ); ?>" min="30" max="150" class="small-text" /> px
+							<p class="description"><?php esc_html_e( 'How tall the logo image appears in the footer. Default: 50px.', 'neonews-lang' ); ?></p>
+						</td>
+					</tr>
+				</table>
+
+				<h3 style="margin:16px 0 2px;">✏️ <?php esc_html_e( 'Footer Logo Name (line 1)', 'neonews-lang' ); ?></h3>
+				<p class="description" style="margin-bottom:8px;"><?php esc_html_e( 'Shown beside the footer logo. Leave blank to hide.', 'neonews-lang' ); ?></p>
+				<table class="form-table" style="margin-bottom:0;">
+					<tr>
+						<th style="width:200px;"><?php esc_html_e( 'Text', 'neonews-lang' ); ?></th>
+						<td><input type="text" name="nn_footer_logo_name_text" value="<?php echo esc_attr( $nn_footer_logo_name_text ); ?>" class="regular-text" placeholder="e.g. MyNews" /></td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Font size (px)', 'neonews-lang' ); ?></th>
+						<td><input type="number" name="nn_footer_logo_name_size" value="<?php echo esc_attr( $nn_footer_logo_name_size ); ?>" min="10" max="80" class="small-text" /> px</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Font', 'neonews-lang' ); ?></th>
+						<td>
+							<select name="nn_footer_logo_name_font">
+								<?php foreach ( $nn_font_options as $val => $label ) : ?>
+								<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $nn_footer_logo_name_font, $val ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Alignment', 'neonews-lang' ); ?></th>
+						<td>
+							<?php foreach ( array( 'left' => '⬅ Left', 'center' => '↔ Center', 'right' => '➡ Right' ) as $val => $lbl ) : ?>
+							<label style="margin-right:14px;"><input type="radio" name="nn_footer_logo_name_align" value="<?php echo esc_attr( $val ); ?>" <?php checked( $nn_footer_logo_name_align, $val ); ?>> <?php echo esc_html( $lbl ); ?></label>
+							<?php endforeach; ?>
+						</td>
+					</tr>
+				</table>
+				<tr>
+					<th><?php esc_html_e( 'Style', 'neonews-lang' ); ?></th>
+					<td>
+						<label style="margin-right:16px;"><input type="checkbox" name="nn_footer_logo_name_bold" value="1" <?php checked( $nn_footer_logo_name_bold ); ?> /> <strong><?php esc_html_e( 'Bold', 'neonews-lang' ); ?></strong></label>
+						<label><input type="checkbox" name="nn_footer_logo_name_underline" value="1" <?php checked( $nn_footer_logo_name_underline ); ?> /> <u><?php esc_html_e( 'Underline', 'neonews-lang' ); ?></u></label>
+					</td>
+				</tr>
+				<tr>
+					<th><?php esc_html_e( 'Color', 'neonews-lang' ); ?></th>
+					<td>
+						<div style="display:flex;gap:24px;flex-wrap:wrap;">
+							<div>
+								<label style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;">☀️ <?php esc_html_e( 'Light mode', 'neonews-lang' ); ?></label>
+								<div style="display:flex;align-items:center;gap:6px;">
+									<input type="color" name="nn_footer_logo_name_color" value="<?php echo esc_attr( $nn_footer_logo_name_color ?: '#ffffff' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
+									<button type="button" class="button button-small nn-color-clear" data-target="nn_footer_logo_name_color" data-default="#ffffff"><?php esc_html_e( 'Reset', 'neonews-lang' ); ?></button>
+								</div>
+							</div>
+							<div>
+								<label style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;">🌙 <?php esc_html_e( 'Dark mode', 'neonews-lang' ); ?></label>
+								<div style="display:flex;align-items:center;gap:6px;">
+									<input type="color" name="nn_footer_logo_name_color_dark" value="<?php echo esc_attr( $nn_footer_logo_name_color_dark ?: '#ffffff' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
+									<button type="button" class="button button-small nn-color-clear" data-target="nn_footer_logo_name_color_dark" data-default="#ffffff"><?php esc_html_e( 'Reset', 'neonews-lang' ); ?></button>
+								</div>
+							</div>
+						</div>
+					</td>
+				</tr>
+
+				<h3 style="margin:16px 0 2px;">📰 <?php esc_html_e( 'Footer Tagline / Headline (line 2)', 'neonews-lang' ); ?></h3>
+				<p class="description" style="margin-bottom:8px;"><?php esc_html_e( 'Smaller line below the footer name. Leave blank to hide.', 'neonews-lang' ); ?></p>
+				<table class="form-table" style="margin-bottom:0;">
+					<tr>
+						<th style="width:200px;"><?php esc_html_e( 'Text', 'neonews-lang' ); ?></th>
+						<td><input type="text" name="nn_footer_logo_tagline_text" value="<?php echo esc_attr( $nn_footer_logo_tagline_text ); ?>" class="regular-text" placeholder="e.g. Your City's Trusted News" /></td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Font size (px)', 'neonews-lang' ); ?></th>
+						<td><input type="number" name="nn_footer_logo_tagline_size" value="<?php echo esc_attr( $nn_footer_logo_tagline_size ); ?>" min="8" max="40" class="small-text" /> px</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Font', 'neonews-lang' ); ?></th>
+						<td>
+							<select name="nn_footer_logo_tagline_font">
+								<?php foreach ( $nn_font_options as $val => $label ) : ?>
+								<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $nn_footer_logo_tagline_font, $val ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Alignment', 'neonews-lang' ); ?></th>
+						<td>
+							<?php foreach ( array( 'left' => '⬅ Left', 'center' => '↔ Center', 'right' => '➡ Right' ) as $val => $lbl ) : ?>
+							<label style="margin-right:14px;"><input type="radio" name="nn_footer_logo_tagline_align" value="<?php echo esc_attr( $val ); ?>" <?php checked( $nn_footer_logo_tagline_align, $val ); ?>> <?php echo esc_html( $lbl ); ?></label>
+							<?php endforeach; ?>
+						</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Style', 'neonews-lang' ); ?></th>
+						<td>
+							<label style="margin-right:16px;"><input type="checkbox" name="nn_footer_logo_tagline_bold" value="1" <?php checked( $nn_footer_logo_tagline_bold ); ?> /> <strong><?php esc_html_e( 'Bold', 'neonews-lang' ); ?></strong></label>
+							<label><input type="checkbox" name="nn_footer_logo_tagline_underline" value="1" <?php checked( $nn_footer_logo_tagline_underline ); ?> /> <u><?php esc_html_e( 'Underline', 'neonews-lang' ); ?></u></label>
+						</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Color', 'neonews-lang' ); ?></th>
+						<td>
+							<div style="display:flex;gap:24px;flex-wrap:wrap;">
+								<div>
+									<label style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;">☀️ <?php esc_html_e( 'Light mode', 'neonews-lang' ); ?></label>
+									<div style="display:flex;align-items:center;gap:6px;">
+										<input type="color" name="nn_footer_logo_tagline_color" value="<?php echo esc_attr( $nn_footer_logo_tagline_color ?: '#aaaaaa' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
+										<button type="button" class="button button-small nn-color-clear" data-target="nn_footer_logo_tagline_color" data-default="#aaaaaa"><?php esc_html_e( 'Reset', 'neonews-lang' ); ?></button>
+									</div>
+								</div>
+								<div>
+									<label style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;">🌙 <?php esc_html_e( 'Dark mode', 'neonews-lang' ); ?></label>
+									<div style="display:flex;align-items:center;gap:6px;">
+										<input type="color" name="nn_footer_logo_tagline_color_dark" value="<?php echo esc_attr( $nn_footer_logo_tagline_color_dark ?: '#888888' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
+										<button type="button" class="button button-small nn-color-clear" data-target="nn_footer_logo_tagline_color_dark" data-default="#888888"><?php esc_html_e( 'Reset', 'neonews-lang' ); ?></button>
+									</div>
+								</div>
+							</div>
+						</td>
+					</tr>
+				</table>
+
 				<script>
 				document.querySelectorAll('.nn-color-clear').forEach(function(btn){
 					btn.addEventListener('click', function(){
