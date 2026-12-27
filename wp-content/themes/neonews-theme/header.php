@@ -99,15 +99,39 @@ if ( $nn_show_datetime_bar || $nn_show_weather_bar || $nn_show_social_bar ) :
         <div class="nn-header-top">
 
             <?php
-            $nn_logo_height        = (int)    neonews_get_setting( 'logo_height',        60 );
-            $nn_logo_name_text     = (string) neonews_get_setting( 'logo_name_text',     '' );
-            $nn_logo_name_size     = (int)    neonews_get_setting( 'logo_name_size',     24 );
-            $nn_logo_name_font     = (string) neonews_get_setting( 'logo_name_font',     'inherit' );
-            $nn_logo_name_align    = (string) neonews_get_setting( 'logo_name_align',    'left' );
-            $nn_logo_tagline_text  = (string) neonews_get_setting( 'logo_tagline_text',  '' );
-            $nn_logo_tagline_size  = (int)    neonews_get_setting( 'logo_tagline_size',  12 );
-            $nn_logo_tagline_font  = (string) neonews_get_setting( 'logo_tagline_font',  'inherit' );
-            $nn_logo_tagline_align = (string) neonews_get_setting( 'logo_tagline_align', 'left' );
+            $nn_logo_height           = (int)    neonews_get_setting( 'logo_height',           60 );
+            $nn_logo_name_text        = (string) neonews_get_setting( 'logo_name_text',        '' );
+            $nn_logo_name_size        = (int)    neonews_get_setting( 'logo_name_size',        24 );
+            $nn_logo_name_font        = (string) neonews_get_setting( 'logo_name_font',        'inherit' );
+            $nn_logo_name_align       = (string) neonews_get_setting( 'logo_name_align',       'left' );
+            $nn_logo_name_bold        = (bool)   neonews_get_setting( 'logo_name_bold',        1 );
+            $nn_logo_name_underline   = (bool)   neonews_get_setting( 'logo_name_underline',   0 );
+            $nn_logo_name_color       = (string) neonews_get_setting( 'logo_name_color',       '' );
+            $nn_logo_tagline_text     = (string) neonews_get_setting( 'logo_tagline_text',     '' );
+            $nn_logo_tagline_size     = (int)    neonews_get_setting( 'logo_tagline_size',     12 );
+            $nn_logo_tagline_font     = (string) neonews_get_setting( 'logo_tagline_font',     'inherit' );
+            $nn_logo_tagline_align    = (string) neonews_get_setting( 'logo_tagline_align',    'left' );
+            $nn_logo_tagline_bold     = (bool)   neonews_get_setting( 'logo_tagline_bold',     0 );
+            $nn_logo_tagline_underline= (bool)   neonews_get_setting( 'logo_tagline_underline',0 );
+            $nn_logo_tagline_color    = (string) neonews_get_setting( 'logo_tagline_color',    '' );
+
+            // Build inline style strings.
+            $nn_name_style = implode( ';', array_filter( array(
+                'font-size:'    . $nn_logo_name_size . 'px',
+                'font-family:'  . $nn_logo_name_font,
+                'text-align:'   . $nn_logo_name_align,
+                $nn_logo_name_bold      ? 'font-weight:700'          : 'font-weight:400',
+                $nn_logo_name_underline ? 'text-decoration:underline' : '',
+                $nn_logo_name_color     ? 'color:' . $nn_logo_name_color : '',
+            ) ) );
+            $nn_tagline_style = implode( ';', array_filter( array(
+                'font-size:'    . $nn_logo_tagline_size . 'px',
+                'font-family:'  . $nn_logo_tagline_font,
+                'text-align:'   . $nn_logo_tagline_align,
+                $nn_logo_tagline_bold      ? 'font-weight:700'           : 'font-weight:400',
+                $nn_logo_tagline_underline ? 'text-decoration:underline' : '',
+                $nn_logo_tagline_color     ? 'color:' . $nn_logo_tagline_color : '',
+            ) ) );
 
             $nn_has_text = ! empty( $nn_logo_name_text ) || ! empty( $nn_logo_tagline_text );
             ?>
@@ -131,10 +155,10 @@ if ( $nn_show_datetime_bar || $nn_show_weather_bar || $nn_show_social_bar ) :
                     <?php if ( $nn_has_text ) : ?>
                     <span class="nn-logo-text-wrap">
                         <?php if ( ! empty( $nn_logo_name_text ) ) : ?>
-                        <span class="nn-logo-name" style="font-size:<?php echo esc_attr( $nn_logo_name_size ); ?>px;font-family:<?php echo esc_attr( $nn_logo_name_font ); ?>;text-align:<?php echo esc_attr( $nn_logo_name_align ); ?>;"><?php echo esc_html( $nn_logo_name_text ); ?></span>
+                        <span class="nn-logo-name" style="<?php echo esc_attr( $nn_name_style ); ?>"><?php echo esc_html( $nn_logo_name_text ); ?></span>
                         <?php endif; ?>
                         <?php if ( ! empty( $nn_logo_tagline_text ) ) : ?>
-                        <span class="nn-logo-tagline" style="font-size:<?php echo esc_attr( $nn_logo_tagline_size ); ?>px;font-family:<?php echo esc_attr( $nn_logo_tagline_font ); ?>;text-align:<?php echo esc_attr( $nn_logo_tagline_align ); ?>;"><?php echo esc_html( $nn_logo_tagline_text ); ?></span>
+                        <span class="nn-logo-tagline" style="<?php echo esc_attr( $nn_tagline_style ); ?>"><?php echo esc_html( $nn_logo_tagline_text ); ?></span>
                         <?php endif; ?>
                     </span>
                     <?php elseif ( ! has_custom_logo() ) : ?>

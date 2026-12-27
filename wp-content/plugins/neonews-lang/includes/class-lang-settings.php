@@ -99,10 +99,16 @@ class NeoNews_Lang_Settings {
 			$platform['logo_name_size']         = max( 10, min( 80, intval( $_POST['nn_logo_name_size'] ?? 24 ) ) );
 			$platform['logo_name_font']         = sanitize_text_field( wp_unslash( $_POST['nn_logo_name_font'] ?? 'inherit' ) );
 			$platform['logo_name_align']        = in_array( $_POST['nn_logo_name_align'] ?? '', array( 'left','center','right' ), true ) ? $_POST['nn_logo_name_align'] : 'left';
+			$platform['logo_name_bold']         = isset( $_POST['nn_logo_name_bold'] ) ? 1 : 0;
+			$platform['logo_name_underline']    = isset( $_POST['nn_logo_name_underline'] ) ? 1 : 0;
+			$platform['logo_name_color']        = sanitize_hex_color( $_POST['nn_logo_name_color'] ?? '' ) ?: '';
 			$platform['logo_tagline_text']      = sanitize_text_field( wp_unslash( $_POST['nn_logo_tagline_text'] ?? '' ) );
 			$platform['logo_tagline_size']      = max( 8, min( 40, intval( $_POST['nn_logo_tagline_size'] ?? 12 ) ) );
 			$platform['logo_tagline_font']      = sanitize_text_field( wp_unslash( $_POST['nn_logo_tagline_font'] ?? 'inherit' ) );
 			$platform['logo_tagline_align']     = in_array( $_POST['nn_logo_tagline_align'] ?? '', array( 'left','center','right' ), true ) ? $_POST['nn_logo_tagline_align'] : 'left';
+			$platform['logo_tagline_bold']      = isset( $_POST['nn_logo_tagline_bold'] ) ? 1 : 0;
+			$platform['logo_tagline_underline'] = isset( $_POST['nn_logo_tagline_underline'] ) ? 1 : 0;
+			$platform['logo_tagline_color']     = sanitize_hex_color( $_POST['nn_logo_tagline_color'] ?? '' ) ?: '';
 			update_option( 'neonews_platform_settings', $platform );
 		}
 
@@ -195,14 +201,20 @@ JS;
 				<?php
 				$g = function_exists( 'neonews_get_setting' ) ? 'neonews_get_setting' : function( $k, $d ) { return $d; };
 				$nn_logo_height         = (int)    $g( 'logo_height',         60 );
-				$nn_logo_name_text      = (string) $g( 'logo_name_text',      '' );
-				$nn_logo_name_size      = (int)    $g( 'logo_name_size',      24 );
-				$nn_logo_name_font      = (string) $g( 'logo_name_font',      'inherit' );
-				$nn_logo_name_align     = (string) $g( 'logo_name_align',     'left' );
-				$nn_logo_tagline_text   = (string) $g( 'logo_tagline_text',   '' );
-				$nn_logo_tagline_size   = (int)    $g( 'logo_tagline_size',   12 );
-				$nn_logo_tagline_font   = (string) $g( 'logo_tagline_font',   'inherit' );
-				$nn_logo_tagline_align  = (string) $g( 'logo_tagline_align',  'left' );
+				$nn_logo_name_text        = (string) $g( 'logo_name_text',        '' );
+				$nn_logo_name_size        = (int)    $g( 'logo_name_size',        24 );
+				$nn_logo_name_font        = (string) $g( 'logo_name_font',        'inherit' );
+				$nn_logo_name_align       = (string) $g( 'logo_name_align',       'left' );
+				$nn_logo_name_bold        = (bool)   $g( 'logo_name_bold',        1 );
+				$nn_logo_name_underline   = (bool)   $g( 'logo_name_underline',   0 );
+				$nn_logo_name_color       = (string) $g( 'logo_name_color',       '' );
+				$nn_logo_tagline_text     = (string) $g( 'logo_tagline_text',     '' );
+				$nn_logo_tagline_size     = (int)    $g( 'logo_tagline_size',     12 );
+				$nn_logo_tagline_font     = (string) $g( 'logo_tagline_font',     'inherit' );
+				$nn_logo_tagline_align    = (string) $g( 'logo_tagline_align',    'left' );
+				$nn_logo_tagline_bold     = (bool)   $g( 'logo_tagline_bold',     0 );
+				$nn_logo_tagline_underline= (bool)   $g( 'logo_tagline_underline',0 );
+				$nn_logo_tagline_color    = (string) $g( 'logo_tagline_color',    '' );
 				$nn_font_options = array(
 					'inherit'           => 'Theme default',
 					'serif'             => 'Serif',
@@ -257,6 +269,23 @@ JS;
 					</tr>
 				</table>
 
+					<tr>
+						<th><?php esc_html_e( 'Style', 'neonews-lang' ); ?></th>
+						<td>
+							<label style="margin-right:16px;"><input type="checkbox" name="nn_logo_name_bold" value="1" <?php checked( $nn_logo_name_bold ); ?> /> <strong><?php esc_html_e( 'Bold', 'neonews-lang' ); ?></strong></label>
+							<label><input type="checkbox" name="nn_logo_name_underline" value="1" <?php checked( $nn_logo_name_underline ); ?> /> <u><?php esc_html_e( 'Underline', 'neonews-lang' ); ?></u></label>
+						</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Color', 'neonews-lang' ); ?></th>
+						<td>
+							<input type="color" name="nn_logo_name_color" value="<?php echo esc_attr( $nn_logo_name_color ?: '#111111' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
+							<button type="button" class="button button-small nn-color-clear" data-target="nn_logo_name_color" style="margin-left:6px;"><?php esc_html_e( 'Reset to default', 'neonews-lang' ); ?></button>
+							<p class="description"><?php esc_html_e( 'Leave default to inherit the theme color.', 'neonews-lang' ); ?></p>
+						</td>
+					</tr>
+				</table>
+
 				<h3 style="margin:16px 0 2px;">📰 <?php esc_html_e( 'Tagline / Headline (line 2)', 'neonews-lang' ); ?></h3>
 				<p class="description" style="margin-bottom:8px;"><?php esc_html_e( 'Smaller line below the name. Leave blank to hide.', 'neonews-lang' ); ?></p>
 				<table class="form-table" style="margin-bottom:0;">
@@ -286,7 +315,31 @@ JS;
 							<?php endforeach; ?>
 						</td>
 					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Style', 'neonews-lang' ); ?></th>
+						<td>
+							<label style="margin-right:16px;"><input type="checkbox" name="nn_logo_tagline_bold" value="1" <?php checked( $nn_logo_tagline_bold ); ?> /> <strong><?php esc_html_e( 'Bold', 'neonews-lang' ); ?></strong></label>
+							<label><input type="checkbox" name="nn_logo_tagline_underline" value="1" <?php checked( $nn_logo_tagline_underline ); ?> /> <u><?php esc_html_e( 'Underline', 'neonews-lang' ); ?></u></label>
+						</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Color', 'neonews-lang' ); ?></th>
+						<td>
+							<input type="color" name="nn_logo_tagline_color" value="<?php echo esc_attr( $nn_logo_tagline_color ?: '#777777' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
+							<button type="button" class="button button-small nn-color-clear" data-target="nn_logo_tagline_color" style="margin-left:6px;"><?php esc_html_e( 'Reset to default', 'neonews-lang' ); ?></button>
+							<p class="description"><?php esc_html_e( 'Leave default to inherit the theme color.', 'neonews-lang' ); ?></p>
+						</td>
+					</tr>
 				</table>
+				<script>
+				document.querySelectorAll('.nn-color-clear').forEach(function(btn){
+					btn.addEventListener('click', function(){
+						var target = btn.getAttribute('data-target');
+						var input = document.querySelector('[name="'+target+'"]');
+						if(input) input.value = target.includes('tagline') ? '#777777' : '#111111';
+					});
+				});
+				</script>
 				<hr style="margin:16px 0;">
 
 				<table class="form-table">
