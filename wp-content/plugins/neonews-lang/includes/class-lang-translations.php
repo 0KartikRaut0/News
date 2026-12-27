@@ -21,10 +21,12 @@ class NeoNews_Lang_Translations {
 	private static $strings = null;
 
 	public static function init() {
-		// Only intercept on the frontend.
-		if ( is_admin() ) {
+		// Skip wp-admin. Use path check — is_admin() is unreliable at plugins_loaded priority 1.
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '';
+		if ( false !== strpos( $request_uri, '/wp-admin' ) ) {
 			return;
 		}
+
 		$lang = NeoNews_Lang_Switcher::current();
 		if ( 'en' === $lang ) {
 			return;
@@ -35,10 +37,26 @@ class NeoNews_Lang_Translations {
 			return;
 		}
 
-		// Hook all three gettext functions WordPress uses.
+		// Attach to all three gettext functions WordPress uses.
 		add_filter( 'gettext',              array( __CLASS__, 'translate' ),        99, 3 );
 		add_filter( 'gettext_with_context', array( __CLASS__, 'translate_ctx' ),    99, 4 );
 		add_filter( 'ngettext',             array( __CLASS__, 'translate_plural' ), 99, 5 );
+
+		// Debug bar: add ?nn_debug_lang=1 to any URL to confirm filter is active.
+		if ( ! empty( $_GET['nn_debug_lang'] ) ) { // phpcs:ignore
+			add_action( 'wp_footer', array( __CLASS__, 'debug_bar' ) );
+		}
+	}
+
+	public static function debug_bar() {
+		$lang = NeoNews_Lang_Switcher::current();
+		$test = self::$strings['Search'] ?? 'NOT FOUND';
+		echo '<div style="position:fixed;bottom:0;left:0;right:0;background:#1a1a2e;color:#eee;font:13px monospace;padding:8px 16px;z-index:99999;display:flex;gap:20px;">'
+			. '<span>🌐 nn_lang cookie: <b>' . esc_html( $lang ) . '</b></span>'
+			. '<span>Filter active: <b style="color:#4ade80">YES</b></span>'
+			. '<span>Test — "Search" → <b style="color:#fbbf24">' . esc_html( $test ) . '</b></span>'
+			. '<span>Strings loaded: <b>' . count( self::$strings ) . '</b></span>'
+			. '</div>';
 	}
 
 	/* ------------------------------------------------------------------ */

@@ -113,16 +113,18 @@ class NeoNews_Lang_Switcher {
 			return;
 		}
 
-		// Set cookie for 1 year.
+		// Set cookie for 1 year. Use '/' path so it works on any subdirectory install.
 		setcookie(
 			self::COOKIE,
 			$request,
 			time() + YEAR_IN_SECONDS,
-			COOKIEPATH,
-			COOKIE_DOMAIN,
+			'/',
+			'',
 			is_ssl(),
-			true
+			false
 		);
+		// Also update $_COOKIE immediately so current() reads it on this same request.
+		$_COOKIE[ self::COOKIE ] = $request;
 
 		// Redirect back to the same page without the query string.
 		$redirect = remove_query_arg( 'nn_switch_lang' );

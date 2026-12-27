@@ -36,11 +36,13 @@ final class NeoNews_Lang {
 
 	private function __construct() {
 		NeoNews_Lang_Switcher::init();
-		// Translations must load after switcher (needs current lang) but before any output.
-		add_action( 'init', array( 'NeoNews_Lang_Translations', 'init' ), 5 );
 		NeoNews_Lang_Settings::init();
 		NeoNews_Lang_Logo::init();
 	}
 }
+
+// Attach gettext filter at the very earliest moment — before plugins_loaded fires fully.
+// This ensures every __() call, including those in theme functions.php, is intercepted.
+add_action( 'plugins_loaded', array( 'NeoNews_Lang_Translations', 'init' ), 1 );
 
 add_action( 'plugins_loaded', array( 'NeoNews_Lang', 'instance' ) );
