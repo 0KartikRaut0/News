@@ -42,6 +42,9 @@ class NeoNews_Lang_Translations {
 		add_filter( 'gettext_with_context', array( __CLASS__, 'translate_ctx' ),    99, 4 );
 		add_filter( 'ngettext',             array( __CLASS__, 'translate_plural' ), 99, 5 );
 
+		// Swap translatable fields inside neonews_platform_settings option.
+		add_filter( 'option_neonews_platform_settings', array( __CLASS__, 'translate_settings' ), 20 );
+
 		// Debug bar: add ?nn_debug_lang=1 to any URL to confirm filter is active.
 		if ( ! empty( $_GET['nn_debug_lang'] ) ) { // phpcs:ignore
 			add_action( 'wp_footer', array( __CLASS__, 'debug_bar' ) );
@@ -103,6 +106,201 @@ class NeoNews_Lang_Translations {
 		}
 		$key = ( 1 === (int) $number ) ? $single : $plural;
 		return self::$strings[ $key ] ?? $translation;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/*  Settings option translator                                        */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Keys in neonews_platform_settings that contain visible frontend text
+	 * and should be swapped per language.
+	 * Format: [ 'option_key' => [ 'hi' => '...', 'mr' => '...' ] ]
+	 */
+	private static function settings_translations() {
+		return array(
+			// Hero section
+			'home_hero_title' => array(
+				'hi' => 'आज की सबसे महत्वपूर्ण खबरें,',
+				'mr' => 'आजच्या सर्वात महत्त्वाच्या बातम्या,',
+			),
+			'home_hero_title_accent' => array(
+				'hi' => 'आपके लिए चुनी गई।',
+				'mr' => 'तुमच्यासाठी निवडलेल्या।',
+			),
+			'home_hero_subtitle' => array(
+				'hi' => 'हर क्षेत्र की स्मार्ट रिपोर्टिंग। बिना शोर, बिना बेकार बातों के — सिर्फ़ सार।',
+				'mr' => 'प्रत्येक क्षेत्रातील स्मार्ट रिपोर्टिंग। कोणताही आवाज नाही, फक्त महत्त्वाचे।',
+			),
+			// Footer tagline
+			'footer_tagline' => array(
+				'hi' => 'स्वतंत्र समाचार, उन लोगों के लिए जो बिना शोर के पूरी कहानी जानना चाहते हैं।',
+				'mr' => 'स्वतंत्र बातम्या, ज्यांना आवाजाशिवाय पूर्ण कथा हवी आहे त्यांच्यासाठी।',
+			),
+			// Newsletter / footer
+			'footer_newsletter_title' => array(
+				'hi' => 'लूप में रहें',
+				'mr' => 'अपडेट राहा',
+			),
+			'footer_newsletter_text' => array(
+				'hi' => 'आज की सबसे महत्वपूर्ण खबरें, सुबह 7 बजे आपके इनबॉक्स में।',
+				'mr' => 'आजच्या सर्वात महत्त्वाच्या बातम्या, सकाळी 7 वाजता तुमच्या इनबॉक्समध्ये.',
+			),
+			// Tipline / pitch section
+			'tipline_badge' => array(
+				'hi' => 'पाठक टिपलाइन',
+				'mr' => 'वाचक टिपलाइन',
+			),
+			'tipline_title' => array(
+				'hi' => 'क्या आपके पास कोई खबर है जो हमें कवर करनी चाहिए?',
+				'mr' => 'तुमच्याकडे अशी बातमी आहे जी आम्ही कव्हर करावी?',
+			),
+			'tipline_text' => array(
+				'hi' => 'इसे लिखकर हमारे संपादकों को भेजें — स्वीकृत खबरें आपके नाम के साथ साइट पर लाइव होती हैं।',
+				'mr' => 'ती लिहा आणि आमच्या संपादकांना पाठवा — मंजूर बातम्या तुमच्या नावासह साइटवर लाइव्ह होतात.',
+			),
+			'tipline_form_title' => array(
+				'hi' => 'अपनी कहानी भेजें',
+				'mr' => 'तुमची बातमी पाठवा',
+			),
+			'tipline_form_desc' => array(
+				'hi' => 'हमारे संपादक हर कहानी प्रकाशित होने से पहले समीक्षा करते हैं।',
+				'mr' => 'आमचे संपादक प्रत्येक बातमी प्रकाशित होण्यापूर्वी तपासतात.',
+			),
+			'tipline_cta_open' => array(
+				'hi' => 'कहानी भेजें',
+				'mr' => 'बातमी पाठवा',
+			),
+			'tipline_cta_locked' => array(
+				'hi' => 'प्रीमियम से अनलॉक करें',
+				'mr' => 'प्रीमियमसह अनलॉक करा',
+			),
+			'tipline_locked_text' => array(
+				'hi' => 'खबर भेजना प्रीमियम सदस्य सुविधा है।',
+				'mr' => 'बातमी पाठवणे ही प्रीमियम सदस्य सुविधा आहे.',
+			),
+			// Watch / videos section
+			'home_watch_title' => array(
+				'hi' => 'देखें',
+				'mr' => 'पहा',
+			),
+			'home_watch_subtitle' => array(
+				'hi' => 'मूल वीडियो रिपोर्टिंग',
+				'mr' => 'मूळ व्हिडिओ वार्तांकन',
+			),
+			// Latest section label
+			'home_latest_title' => array(
+				'hi' => 'ताज़ा समाचार',
+				'mr' => 'ताज्या बातम्या',
+			),
+			// Search placeholders
+			'search_placeholder_desktop' => array(
+				'hi' => 'समाचार, विषय, लेखक खोजें…',
+				'mr' => 'बातम्या, विषय, लेखक शोधा…',
+			),
+			'search_placeholder_mobile' => array(
+				'hi' => 'समाचार खोजें…',
+				'mr' => 'बातम्या शोधा…',
+			),
+			// Breaking labels
+			'breaking_label_live' => array(
+				'hi' => 'लाइव',
+				'mr' => 'लाइव्ह',
+			),
+			'breaking_label_tag' => array(
+				'hi' => 'ब्रेकिंग',
+				'mr' => 'ब्रेकिंग',
+			),
+		);
+	}
+
+	public static function translate_settings( $settings ) {
+		if ( empty( $settings ) || ! is_array( $settings ) ) {
+			return $settings;
+		}
+		$lang = NeoNews_Lang_Switcher::current();
+		if ( 'en' === $lang ) {
+			return $settings;
+		}
+
+		// Translate top-level text settings.
+		foreach ( self::settings_translations() as $key => $translations ) {
+			if ( isset( $translations[ $lang ] ) && '' !== $translations[ $lang ] ) {
+				$settings[ $key ] = $translations[ $lang ];
+			}
+		}
+
+		// Translate custom homepage section field values (newsletter, promo, stats, etc.)
+		if ( ! empty( $settings['home_custom_sections'] ) && is_array( $settings['home_custom_sections'] ) ) {
+			$cs_trans = self::custom_section_translations();
+			foreach ( $settings['home_custom_sections'] as $i => $section ) {
+				$tid = $section['template'] ?? '';
+				if ( isset( $cs_trans[ $tid ][ $lang ] ) ) {
+					foreach ( $cs_trans[ $tid ][ $lang ] as $field => $value ) {
+						// Only replace if field exists and isn't intentionally customised differently
+						if ( isset( $section[ $field ] ) ) {
+							$settings['home_custom_sections'][ $i ][ $field ] = $value;
+						}
+					}
+				}
+			}
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * Translations for custom homepage section field values, keyed by template ID.
+	 */
+	private static function custom_section_translations() {
+		return array(
+			'newsletter_cta' => array(
+				'hi' => array(
+					'headline' => 'सुबह की ब्रीफिंग पाएं',
+					'subtext'  => 'शीर्ष खबरें आपके इनबॉक्स में — मुफ्त, कभी भी अनसब्सक्राइब करें।',
+				),
+				'mr' => array(
+					'headline' => 'सकाळची ब्रीफिंग मिळवा',
+					'subtext'  => 'शीर्ष बातम्या तुमच्या इनबॉक्समध्ये — मोफत, केव्हाही अनसब्सक्राइब करा.',
+				),
+			),
+			'promo_split' => array(
+				'hi' => array(
+					'headline'  => 'प्रीमियम के साथ गहराई से पढ़ें',
+					'subtext'   => 'एक्सक्लूसिव विश्लेषण और विज्ञापन-मुक्त पढ़ाई अनलॉक करें।',
+					'btn_label' => 'प्लान देखें',
+				),
+				'mr' => array(
+					'headline'  => 'प्रीमियमसह सखोल वाचा',
+					'subtext'   => 'एक्सक्लुझिव्ह विश्लेषण आणि जाहिरात-मुक्त वाचन अनलॉक करा.',
+					'btn_label' => 'योजना पहा',
+				),
+			),
+			'cta_strip' => array(
+				'hi' => array(
+					'headline'  => 'स्वतंत्र पत्रकारिता का समर्थन करें',
+					'subtext'   => 'सदस्य बनें और बिना सीमा के पढ़ें।',
+					'btn_label' => 'आज ही जुड़ें',
+				),
+				'mr' => array(
+					'headline'  => 'स्वतंत्र पत्रकारितेला पाठिंबा द्या',
+					'subtext'   => 'सदस्य व्हा आणि मर्यादाशिवाय वाचा.',
+					'btn_label' => 'आज सामील व्हा',
+				),
+			),
+			'pull_quote' => array(
+				'hi' => array(
+					'quote'       => 'समाचार सूचित करने चाहिए, overwhelm नहीं।',
+					'attribution' => '— प्रधान संपादक',
+					'link_label'  => 'हमारा मिशन',
+				),
+				'mr' => array(
+					'quote'       => 'बातम्या माहिती देणाऱ्या असाव्यात, भारावून टाकणाऱ्या नव्हे.',
+					'attribution' => '— मुख्य संपादक',
+					'link_label'  => 'आमचे ध्येय',
+				),
+			),
+		);
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -650,6 +848,10 @@ class NeoNews_Lang_Translations {
 
 			// ---- Newsletter ------------------------------------------ //
 			'Daily briefing'                             => 'दैनिक ब्रीफिंग',
+			'Subscribe'                                  => 'सदस्यता घ्या',
+			'Stay in the loop'                           => 'अपडेट राहा',
+			'Get the morning briefing'                   => 'सकाळची ब्रीफिंग मिळवा',
+			'Top stories in your inbox — free, unsubscribe anytime.' => 'शीर्ष बातम्या तुमच्या इनबॉक्समध्ये — मोफत, केव्हाही अनसब्सक्राइब करा.',
 
 			// ---- Weather widget -------------------------------------- //
 			'Weather'                                    => 'हवामान',
