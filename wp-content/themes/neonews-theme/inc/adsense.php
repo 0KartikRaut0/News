@@ -9,6 +9,12 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+// When the neonews-ads plugin is active it owns all AdSense functionality.
+// This file becomes a no-op to avoid duplicate function declarations.
+if ( function_exists( 'neonews_ads_enabled' ) ) {
+    return;
+}
+
 /**
  * All registered ad zone IDs.
  *

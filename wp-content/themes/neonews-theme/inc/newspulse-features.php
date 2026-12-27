@@ -11,7 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Extra widget areas (ads).
+ * Wrapped in function_exists so the neonews-ads plugin takes over when active.
  */
+if ( ! function_exists( 'neonews_register_ad_zones' ) ) :
 function neonews_register_ad_zones() {
     register_sidebar( array(
         'name'          => esc_html__( 'Header Ad Banner', 'neonews' ),
@@ -124,6 +126,7 @@ function neonews_register_ad_zones() {
     ) );
 }
 add_action( 'widgets_init', 'neonews_register_ad_zones', 20 );
+endif; // function_exists neonews_register_ad_zones
 
 /**
  * Enqueue NewsPulse styles.
@@ -140,11 +143,13 @@ add_action( 'wp_enqueue_scripts', 'neonews_newspulse_assets', 25 );
 
 /**
  * Render ad zone or placeholder.
+ * Wrapped in function_exists so the neonews-ads plugin takes over when active.
  *
  * @param string $zone_id     Sidebar / zone ID.
  * @param string $placeholder Fallback text when empty.
  * @param array  $args        Optional render args.
  */
+if ( ! function_exists( 'neonews_ad_zone' ) ) :
 function neonews_ad_zone( $zone_id, $placeholder = '', $args = array() ) {
     if ( ! neonews_is_ad_zone_enabled( $zone_id ) ) {
         return;
@@ -207,6 +212,7 @@ function neonews_ad_zone( $zone_id, $placeholder = '', $args = array() ) {
         echo '</div>';
     }
 }
+endif; // function_exists neonews_ad_zone
 
 /**
  * Post engagement meta bar (views, comments, share).
@@ -1014,7 +1020,8 @@ function neonews_footer_extras() {
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
     </button>
     <?php
-    if ( neonews_is_ad_zone_enabled( 'ad-mobile' ) ) {
+    // Mobile sticky ad — rendered by neonews-ads plugin when active.
+    if ( ! function_exists( 'neonews_ads_enabled' ) && neonews_is_ad_zone_enabled( 'ad-mobile' ) ) {
         neonews_ad_zone(
             'ad-mobile',
             __( '320×50 — Mobile sticky placement', 'neonews' ),

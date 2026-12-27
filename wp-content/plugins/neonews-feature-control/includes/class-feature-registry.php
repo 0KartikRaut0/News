@@ -402,6 +402,8 @@ class NeoNews_FC_Feature_Registry {
 				'description' => __( 'Bottom bar for cookie preferences.', 'neonews-feature-control' ),
 				'source'      => 'platform',
 				'key'         => 'cookie_banner_enabled',
+				'requires'    => 'neonews_privacy_enabled',
+				'plugin_name' => 'NeoNews Privacy',
 			),
 			array(
 				'id'          => 'ads_master',
@@ -411,6 +413,8 @@ class NeoNews_FC_Feature_Registry {
 				'description' => __( 'Master switch for all ad zones.', 'neonews-feature-control' ),
 				'source'      => 'platform',
 				'key'         => 'ads_master',
+				'requires'    => 'neonews_ads_enabled',
+				'plugin_name' => 'NeoNews Ads',
 			),
 			array(
 				'id'          => 'analytics',
@@ -420,6 +424,8 @@ class NeoNews_FC_Feature_Registry {
 				'description' => __( 'Load GA after cookie consent (when configured).', 'neonews-feature-control' ),
 				'source'      => 'platform',
 				'key'         => 'analytics_enabled',
+				'requires'    => 'neonews_privacy_enabled',
+				'plugin_name' => 'NeoNews Privacy',
 			),
 
 			// Core.

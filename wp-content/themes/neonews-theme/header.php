@@ -399,7 +399,7 @@ if ( $nn_show_datetime_bar || $nn_show_weather_bar || $nn_show_social_bar ) :
 
 
 
-<?php if ( neonews_is_ad_zone_enabled( 'ad-header' ) ) : ?>
+<?php if ( function_exists( 'neonews_is_ad_zone_enabled' ) && function_exists( 'neonews_ad_zone' ) && neonews_is_ad_zone_enabled( 'ad-header' ) ) : ?>
 
 <div class="nn-ad-header-wrap nn-container">
 

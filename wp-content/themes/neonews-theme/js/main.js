@@ -31,10 +31,15 @@
             initAuthModal();
             showLogoutToast();
         }
-        initCookieConsent();
+        // initCookieConsent is provided by the neonews-privacy plugin (privacy.js).
+        // The plugin auto-inits on DOMContentLoaded so we don't call it here.
+        // This guard is kept as a no-op fallback in case the plugin is inactive.
+        if (typeof initCookieConsent === 'function') { initCookieConsent(); }
         initProfilePhotoPreview();
         initInlineVideos();
-        initMobileAdCollapse();
+        // initMobileAdCollapse is provided by neonews-ads plugin (ads.js) when active;
+        // fall back to the inline version below when the plugin is inactive.
+        if (typeof initMobileAdCollapse === 'function') { initMobileAdCollapse(); }
         initActivityMoreBtns();
         initNewsletterForms();
         initArticleNav();
@@ -668,95 +673,6 @@
             }
         }
         return null;
-    }
-
-    /**
-     * Collapsible mobile sticky ad banner.
-     */
-    function initMobileAdCollapse() {
-        if (typeof neonewsData === 'undefined' || !neonewsData.mobileAd || !neonewsData.mobileAd.collapsible) {
-            return;
-        }
-
-        var wrap = document.querySelector('.nn-ad-mobile-wrap');
-        if (!wrap) {
-            return;
-        }
-
-        var STORE_KEY = 'nn_mobile_ad_collapsed';
-        var STORE_TTL = 30 * 60 * 1000; // 30 minutes
-
-        function isCollapsed() {
-            try {
-                var item = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
-                return item && item.collapsed && (Date.now() - item.ts < STORE_TTL);
-            } catch (e) {
-                return false;
-            }
-        }
-
-        function saveState(collapsed) {
-            try {
-                sessionStorage.setItem(STORE_KEY, JSON.stringify({ collapsed: collapsed, ts: Date.now() }));
-            } catch (e) {}
-        }
-
-        function updateBodyPadding() {
-            var h = wrap.classList.contains('nn-ad-collapsed') ? 0 : (wrap.offsetHeight || 0);
-            document.body.style.paddingBottom = h ? (h + 'px') : '';
-            // also nudge floating WA icon
-            var waFloat = document.querySelector('.nn-wa-float-right');
-            if (waFloat) {
-                waFloat.style.bottom = h ? ((h + 16) + 'px') : '';
-            }
-        }
-
-        // Build toggle button
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'nn-ad-mobile-collapse-btn';
-        btn.setAttribute('aria-label', 'Collapse ad');
-
-        var arrowSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"></polyline></svg>';
-        var label = document.createElement('span');
-        label.className = 'nn-ad-mobile-collapse-label';
-        label.textContent = neonewsData.mobileAd.collapsedText || 'Ad';
-
-        btn.innerHTML = arrowSvg;
-        btn.appendChild(label);
-        wrap.insertBefore(btn, wrap.firstChild);
-
-        function setCollapsed(collapsed, animate) {
-            if (animate) {
-                wrap.classList.add('nn-ad-collapsing');
-            }
-            wrap.classList.toggle('nn-ad-collapsed', collapsed);
-            btn.setAttribute('aria-label', collapsed ? 'Expand ad' : 'Collapse ad');
-            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-            label.textContent = collapsed
-                ? (neonewsData.mobileAd.collapsedText || 'Ad')
-                : '×';
-            saveState(collapsed);
-            setTimeout(function() {
-                wrap.classList.remove('nn-ad-collapsing');
-                updateBodyPadding();
-            }, 260);
-        }
-
-        btn.addEventListener('click', function() {
-            setCollapsed(!wrap.classList.contains('nn-ad-collapsed'), true);
-        });
-
-        // Restore previous state
-        if (isCollapsed()) {
-            setCollapsed(true, false);
-        } else {
-            label.textContent = '×';
-            btn.setAttribute('aria-expanded', 'true');
-        }
-
-        updateBodyPadding();
-        window.addEventListener('resize', updateBodyPadding);
     }
 
     /**
@@ -1671,7 +1587,13 @@
         return true;
     }
 
+    // Ad/consent functions — provided by neonews-ads plugin (ads.js) when active.
+    // Inline fallbacks below are used only when the plugin is inactive.
+
     function neonewsMarketingAllowed() {
+        if (typeof window.neonewsMarketingAllowed === 'function' && window.neonewsMarketingAllowed !== neonewsMarketingAllowed) {
+            return window.neonewsMarketingAllowed();
+        }
         if (document.body.classList.contains('nn-consent-no-marketing') ||
             document.body.classList.contains('nn-consent-pending')) {
             return false;
@@ -1680,6 +1602,9 @@
     }
 
     function pushAdSenseUnits() {
+        if (typeof window.pushAdSenseUnits === 'function' && window.pushAdSenseUnits !== pushAdSenseUnits) {
+            return window.pushAdSenseUnits();
+        }
         document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(function() {
             try {
                 (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -1688,6 +1613,9 @@
     }
 
     function loadAdSenseScript(callback) {
+        if (typeof window.loadAdSenseScript === 'function' && window.loadAdSenseScript !== loadAdSenseScript) {
+            return window.loadAdSenseScript(callback);
+        }
         if (typeof neonewsData === 'undefined' || !neonewsData.consent) {
             if (callback) {
                 callback();
@@ -1726,6 +1654,9 @@
     }
 
     function loadConsentScripts() {
+        if (typeof window.loadConsentScripts === 'function' && window.loadConsentScripts !== loadConsentScripts) {
+            return window.loadConsentScripts();
+        }
         if (typeof neonewsData === 'undefined' || !neonewsData.consent) {
             return;
         }
@@ -1753,179 +1684,121 @@
         }
     }
 
+    // syncMarketingVisibility — moved to neonews-privacy plugin (public/js/privacy.js).
+    // Delegate to the plugin's implementation when available; keep a minimal inline
+    // fallback so ads never break if the plugin is deactivated.
     function syncMarketingVisibility() {
-        var show = neonewsMarketingAllowed();
-
-        document.querySelectorAll('.nn-consent-marketing, .nn-consent-marketing-hidden').forEach(function(el) {
-            if (show) {
-                el.classList.remove('nn-consent-marketing-hidden');
-            } else {
-                el.classList.add('nn-consent-marketing-hidden');
-            }
+        if (typeof window.syncMarketingVisibility === 'function' && window.syncMarketingVisibility !== syncMarketingVisibility) {
+            return window.syncMarketingVisibility();
+        }
+        // Minimal inline fallback: open all gates (plugin inactive = no gating).
+        document.querySelectorAll('.nn-consent-marketing-hidden').forEach(function(el) {
+            el.classList.remove('nn-consent-marketing-hidden');
         });
     }
 
-    function applyCookieConsent(level) {
-        var consentClasses = [
-            'nn-consent-all',
-            'nn-consent-essential',
-            'nn-consent-pending',
-            'nn-consent-no-marketing',
-            'nn-consent-no-analytics',
-            'nn-consent-no-statistics'
-        ];
-
-        consentClasses.forEach(function(className) {
-            document.body.classList.remove(className);
-        });
-
-        if (level === 'all' || level === 'essential') {
-            document.body.classList.add('nn-consent-' + level);
-        } else {
-            document.body.classList.add('nn-consent-pending');
-        }
-
-        if (typeof neonewsData !== 'undefined' && neonewsData.consent) {
-            neonewsData.consent.level = level;
-
-            var cfg = neonewsData.consent;
-            if (cfg.bannerEnabled && cfg.gateAds && level !== 'all') {
-                document.body.classList.add('nn-consent-no-marketing');
-            }
-            if (cfg.bannerEnabled && cfg.analyticsEnabled && level !== 'all') {
-                document.body.classList.add('nn-consent-no-analytics');
-            }
-            if (cfg.bannerEnabled && cfg.gateStatistics && level !== 'all') {
-                document.body.classList.add('nn-consent-no-statistics');
-            }
-        }
-
-        syncMarketingVisibility();
-
-        // Google Consent Mode v2 — update signal when user makes a choice
-        if (typeof gtag === 'function') {
-            var analyticsVal = (level === 'all') ? 'granted' : 'denied';
-            var marketingVal = (level === 'all') ? 'granted' : 'denied';
-            gtag('consent', 'update', {
-                'analytics_storage':  analyticsVal,
-                'ad_storage':         marketingVal,
-                'ad_user_data':       marketingVal,
-                'ad_personalization': marketingVal
-            });
-        }
-
-        if (level === 'all') {
-            loadConsentScripts();
-        }
-
-        try {
-            window.dispatchEvent(new Event('resize'));
-        } catch (e) {}
-    }
-
-    function initCookieConsent() {
-        var banner = document.getElementById('nn-cookie-banner');
-        if (!banner || typeof neonewsData === 'undefined') {
+    // Inline fallback for initMobileAdCollapse — only runs when ads.js is NOT loaded.
+    function initMobileAdCollapse() {
+        if (typeof neonewsData === 'undefined' || !neonewsData.mobileAd || !neonewsData.mobileAd.collapsible) {
             return;
         }
 
-        function setConsentCookie(value) {
-            var maxAge = 365 * 24 * 60 * 60;
-            document.cookie = 'neonews_cookie_consent=' + value + '; path=/; max-age=' + maxAge + '; SameSite=Lax';
+        var wrap = document.querySelector('.nn-ad-mobile-wrap');
+        if (!wrap) {
+            return;
+        }
+
+        var STORE_KEY = 'nn_mobile_ad_collapsed';
+        var STORE_TTL = 30 * 60 * 1000;
+
+        function isCollapsed() {
             try {
-                localStorage.setItem('neonews_cookie_consent', value);
+                var item = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
+                return item && item.collapsed && (Date.now() - item.ts < STORE_TTL);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function saveState(collapsed) {
+            try {
+                sessionStorage.setItem(STORE_KEY, JSON.stringify({ collapsed: collapsed, ts: Date.now() }));
             } catch (e) {}
         }
 
-        function syncCookiePadding() {
-            var extra = 0;
-            var adBar = document.querySelector('.nn-ad-mobile-wrap');
-            if (adBar && window.getComputedStyle(adBar).display !== 'none') {
-                extra += adBar.offsetHeight || 0;
+        function updateBodyPadding() {
+            var h = wrap.classList.contains('nn-ad-collapsed') ? 0 : (wrap.offsetHeight || 0);
+            document.body.style.paddingBottom = h ? (h + 'px') : '';
+            var waFloat = document.querySelector('.nn-wa-float-right');
+            if (waFloat) {
+                waFloat.style.bottom = h ? ((h + 16) + 'px') : '';
             }
+        }
 
-            if (banner.classList.contains('nn-cookie-hidden')) {
-                document.body.style.paddingBottom = extra ? extra + 'px' : '';
-                return;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nn-ad-mobile-collapse-btn';
+        btn.setAttribute('aria-label', 'Collapse ad');
+
+        var arrowSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"></polyline></svg>';
+        var label = document.createElement('span');
+        label.className = 'nn-ad-mobile-collapse-label';
+        label.textContent = neonewsData.mobileAd.collapsedText || 'Ad';
+
+        btn.innerHTML = arrowSvg;
+        btn.appendChild(label);
+        wrap.insertBefore(btn, wrap.firstChild);
+
+        function setCollapsed(collapsed, animate) {
+            if (animate) {
+                wrap.classList.add('nn-ad-collapsing');
             }
-
-            var bannerHeight = banner.offsetHeight || 0;
-            document.body.style.paddingBottom = (bannerHeight + extra + 8) + 'px';
+            wrap.classList.toggle('nn-ad-collapsed', collapsed);
+            btn.setAttribute('aria-label', collapsed ? 'Expand ad' : 'Collapse ad');
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            label.textContent = collapsed
+                ? (neonewsData.mobileAd.collapsedText || 'Ad')
+                : '×';
+            saveState(collapsed);
+            setTimeout(function() {
+                wrap.classList.remove('nn-ad-collapsing');
+                updateBodyPadding();
+            }, 260);
         }
 
-        function hideBanner() {
-            banner.classList.add('nn-cookie-hidden');
-            banner.setAttribute('aria-hidden', 'true');
-            document.body.classList.remove('nn-cookie-visible');
-            syncCookiePadding();
-        }
+        btn.addEventListener('click', function() {
+            setCollapsed(!wrap.classList.contains('nn-ad-collapsed'), true);
+        });
 
-        function showBanner() {
-            banner.classList.remove('nn-cookie-hidden');
-            banner.setAttribute('aria-hidden', 'false');
-            document.body.classList.add('nn-cookie-visible');
-            syncCookiePadding();
-        }
-
-        function saveConsent(value) {
-            setConsentCookie(value);
-            hideBanner();
-            applyCookieConsent(value);
-
-            var formData = new FormData();
-            formData.append('action', 'neonews_cookie_consent');
-            formData.append('nonce', neonewsData.nonce);
-            formData.append('consent', value);
-
-            fetch(neonewsData.ajaxUrl, {
-                method: 'POST',
-                body: formData,
-                credentials: 'same-origin'
-            })
-                .then(function(response) {
-                    return response.json();
-                })
-                .then(function(data) {
-                    if (data && data.success && data.data && data.data.config && neonewsData.consent) {
-                        neonewsData.consent = data.data.config;
-                        applyCookieConsent(value);
-                    }
-                })
-                .catch(function() {});
-        }
-
-        var stored = '';
-        try {
-            stored = localStorage.getItem('neonews_cookie_consent') || '';
-        } catch (e) {}
-        if (!stored && document.cookie.indexOf('neonews_cookie_consent=') !== -1) {
-            var match = document.cookie.match(/neonews_cookie_consent=([^;]+)/);
-            stored = match ? match[1] : '';
-        }
-        if (stored === 'all' || stored === 'essential') {
-            hideBanner();
-            applyCookieConsent(stored);
+        if (isCollapsed()) {
+            setCollapsed(true, false);
         } else {
-            applyCookieConsent('');
-            showBanner();
+            label.textContent = '×';
+            btn.setAttribute('aria-expanded', 'true');
         }
 
-        banner.querySelectorAll('[data-consent]').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                saveConsent(this.getAttribute('data-consent'));
-            });
-        });
-
-        document.querySelectorAll('.nn-cookie-reopen').forEach(function(btn) {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                showBanner();
-            });
-        });
-
-        window.addEventListener('resize', syncCookiePadding);
-        syncCookiePadding();
+        updateBodyPadding();
+        window.addEventListener('resize', updateBodyPadding);
     }
+
+    // applyCookieConsent and initCookieConsent — moved to neonews-privacy plugin.
+    // See: wp-content/plugins/neonews-privacy/public/js/privacy.js
+    // The plugin exposes window.applyCookieConsent so any inline code can still call it.
+    function applyCookieConsent(level) {
+        if (typeof window.applyCookieConsent === 'function' && window.applyCookieConsent !== applyCookieConsent) {
+            return window.applyCookieConsent(level);
+        }
+        // Minimal fallback when plugin is inactive: open all consent classes.
+        var consentClasses = [
+            'nn-consent-all', 'nn-consent-essential', 'nn-consent-pending',
+            'nn-consent-no-marketing', 'nn-consent-no-analytics', 'nn-consent-no-statistics'
+        ];
+        consentClasses.forEach(function(c) { document.body.classList.remove(c); });
+        syncMarketingVisibility();
+    }
+
+    // initCookieConsent is provided by the plugin; the guard in DOMContentLoaded
+    // above calls it only when the function exists.
 
     function initProfilePhotoPreview() {
         var input = document.getElementById('nn-profile-photo-input');

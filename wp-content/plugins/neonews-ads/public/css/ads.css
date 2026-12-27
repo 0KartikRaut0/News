@@ -1,0 +1,298 @@
+/*
+ * NeoNews Ads — public stylesheet.
+ *
+ * All .nn-ad-* rules, body.nn-has-mobile-ad, and consent-related ad visibility
+ * rules extracted from the theme's css/newspulse.css.
+ *
+ * @package NeoNews_Ads
+ */
+
+/* ==========================================================================
+   Ad zones — base
+   ========================================================================== */
+
+/* Ad zones */
+.nn-ad-header-wrap {
+    padding: 1rem 0;
+}
+
+.nn-ad-placeholder,
+.nn-ad-widget {
+    background: var(--nn-bg-secondary);
+    border: 1px dashed var(--nn-border-color);
+    border-radius: var(--nn-radius-lg);
+    padding: 1.25rem;
+    text-align: center;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.nn-ad-tag {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--nn-text-muted);
+    margin-bottom: 0.35rem;
+}
+
+/* ==========================================================================
+   Mobile sticky ad
+   ========================================================================== */
+
+.nn-ad-mobile-wrap {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 998;
+    background: var(--nn-bg-primary);
+    border-top: 1px solid var(--nn-border-color);
+    padding: 0.5rem;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.25s ease;
+}
+
+.nn-ad-mobile-wrap.nn-ad-collapsed {
+    transform: translateY(calc(100% - 32px));
+}
+
+.nn-ad-mobile-collapse-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    position: absolute;
+    top: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--nn-border-color);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    background: var(--nn-bg-primary);
+    color: var(--nn-text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.06);
+    touch-action: manipulation;
+}
+
+.nn-ad-mobile-collapse-btn svg {
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+}
+
+.nn-ad-collapsed .nn-ad-mobile-collapse-btn svg {
+    transform: rotate(180deg);
+}
+
+.nn-ad-mobile-collapse-label {
+    display: inline-block;
+}
+
+@media (max-width: 767px) {
+    .nn-ad-mobile-wrap {
+        display: block;
+    }
+}
+
+@media (max-width: 767px) {
+    body.nn-has-mobile-ad {
+        padding-bottom: 70px;
+    }
+}
+
+/* Extra sidebar ad slots */
+.nn-rail-sticky .nn-ad-placeholder { margin: 0; }
+
+/* ==========================================================================
+   Ad row layout helpers
+   ========================================================================== */
+
+.nn-ad-row {
+    margin: 1.5rem 0;
+}
+
+.nn-container.nn-ad-row {
+    margin: 1.5rem auto;
+}
+
+.nn-ad-row > .nn-ad-zone {
+    margin: 0;
+}
+
+.nn-ad-row-full {
+    grid-column: 1 / -1;
+}
+
+/* ==========================================================================
+   728×90 leaderboard ads
+   ========================================================================== */
+
+.nn-ad-leaderboard {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 0.75rem auto;
+}
+
+.nn-ad-leaderboard .nn-ad-placeholder,
+.nn-ad-leaderboard .nn-ad-widget {
+    width: 100%;
+    max-width: 728px;
+    min-height: 90px;
+    max-height: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.nn-ad-leaderboard img {
+    max-width: 728px;
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+    border-radius: var(--nn-radius-lg);
+}
+
+/* ==========================================================================
+   WA float offset when mobile ad is active
+   ========================================================================== */
+
+@media (max-width: 767px) {
+    body.nn-has-mobile-ad .nn-wa-float {
+        bottom: 9rem;
+    }
+
+    body.nn-has-mobile-ad .nn-wa-float-left {
+        bottom: 5.5rem;
+    }
+}
+
+/* ==========================================================================
+   Ad zone base
+   ========================================================================== */
+
+.nn-ad-zone {
+    clear: both;
+    margin: 1rem 0;
+    position: relative;
+    z-index: 1;
+}
+
+.nn-ad-header-wrap {
+    padding: 0.75rem 0 1rem;
+    clear: both;
+}
+
+/* ==========================================================================
+   Full-width ad wrappers
+   ========================================================================== */
+
+.nn-ad-header-wrap {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.nn-ad-header-wrap .nn-ad-placeholder,
+.nn-ad-leaderboard,
+.nn-ad-leaderboard .nn-ad-placeholder,
+.nn-ad-leaderboard .nn-ad-widget {
+    max-width: 100% !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ==========================================================================
+   AdSense units
+   ========================================================================== */
+
+.nn-ad-adsense {
+    display: block;
+    width: 100%;
+    min-height: 90px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.nn-ad-adsense ins.adsbygoogle {
+    display: block;
+    margin: 0 auto;
+}
+
+.nn-ad-leaderboard .nn-ad-adsense {
+    min-height: 90px;
+}
+
+.nn-ad-mobile-wrap .nn-ad-adsense {
+    min-height: 50px;
+}
+
+.nn-ad-adsense-ad-home-sidebar,
+.nn-ad-adsense-ad-sidebar {
+    min-height: 250px;
+}
+
+/* ==========================================================================
+   Ad packages (admin UI helper)
+   ========================================================================== */
+
+.nn-ad-packages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .nn-ad-packages {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   Responsive leaderboard overrides
+   ========================================================================== */
+
+.nn-ad-header-wrap .nn-ad-placeholder,
+.nn-ad-leaderboard,
+.nn-ad-leaderboard .nn-ad-placeholder,
+.nn-ad-leaderboard .nn-ad-widget {
+    max-width: 100% !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Rail ad placeholder */
+@media (max-width: 991px) {
+    .nn-home-rail .nn-ad-placeholder {
+        min-height: 70px;
+    }
+}
+
+/* ==========================================================================
+   Cookie consent — gated ads & marketing content
+   ========================================================================== */
+
+body.nn-consent-no-marketing .nn-consent-marketing,
+body.nn-consent-pending .nn-consent-marketing,
+.nn-consent-marketing-hidden {
+    display: none !important;
+}
+
+body.nn-consent-all:not(.nn-consent-no-marketing) .nn-consent-marketing.nn-ad-mobile-wrap,
+body.nn-consent-all:not(.nn-consent-no-marketing) .nn-ad-mobile-wrap.nn-consent-marketing:not(.nn-consent-marketing-hidden) {
+    display: block;
+}
+
+body.nn-consent-all:not(.nn-consent-no-marketing) .nn-consent-marketing:not(.nn-ad-mobile-wrap):not(.nn-consent-marketing-hidden) {
+    display: block;
+}

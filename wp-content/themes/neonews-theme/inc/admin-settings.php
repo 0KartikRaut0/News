@@ -236,6 +236,7 @@ function neonews_get_settings() {
  * @param string $zone_id Sidebar ID.
  * @return bool
  */
+if ( ! function_exists( 'neonews_is_ad_zone_enabled' ) ) :
 function neonews_is_ad_zone_enabled( $zone_id ) {
     $settings = neonews_get_settings();
     if ( empty( $settings['ads_master'] ) ) {
@@ -246,6 +247,7 @@ function neonews_is_ad_zone_enabled( $zone_id ) {
     }
     return (bool) $settings['ad_zones'][ $zone_id ];
 }
+endif; // function_exists neonews_is_ad_zone_enabled
 
 /**
  * Register admin menu.

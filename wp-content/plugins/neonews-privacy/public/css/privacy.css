@@ -1,0 +1,141 @@
+/*
+ * NeoNews Privacy — Cookie consent & consent-gate CSS
+ * Extracted from wp-content/themes/neonews-theme/css/newspulse.css
+ * (look for "moved to neonews-privacy plugin" comments there)
+ *
+ * @package NeoNews_Privacy
+ */
+
+/* ==========================================================================
+   Cookie consent banner
+   ========================================================================== */
+body.nn-cookie-visible {
+    padding-bottom: 0;
+}
+
+.nn-cookie-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1400;
+    background: var(--nn-bg-primary);
+    border-top: 1px solid var(--nn-border-color);
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
+    animation: nn-cookie-slide 0.35s ease;
+    max-height: min(50vh, 320px);
+    overflow-y: auto;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.nn-cookie-banner.nn-cookie-hidden {
+    display: none;
+}
+
+@keyframes nn-cookie-slide {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.nn-cookie-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 0;
+}
+
+.nn-cookie-text strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
+}
+
+.nn-cookie-text p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--nn-text-secondary);
+    line-height: 1.5;
+    max-width: 720px;
+}
+
+.nn-cookie-text a {
+    color: var(--nn-primary);
+    text-decoration: underline;
+}
+
+.nn-cookie-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    flex-shrink: 0;
+}
+
+.nn-cookie-accept {
+    background: var(--nn-primary) !important;
+    color: #fff !important;
+    border-color: var(--nn-primary) !important;
+}
+
+.nn-cookie-accept:hover {
+    background: var(--nn-primary-dark) !important;
+}
+
+[data-theme="dark"] .nn-cookie-banner {
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 640px) {
+    .nn-cookie-inner {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0.65rem 0;
+    }
+
+    .nn-cookie-text strong {
+        font-size: 0.92rem;
+    }
+
+    .nn-cookie-text p {
+        font-size: 0.8rem;
+        line-height: 1.45;
+    }
+
+    .nn-cookie-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+    }
+
+    .nn-cookie-actions .nn-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.55rem 0.65rem !important;
+        font-size: 0.78rem !important;
+    }
+}
+
+/* ==========================================================================
+   Cookie consent — gated ads & marketing
+   ========================================================================== */
+body.nn-consent-no-marketing .nn-consent-marketing,
+body.nn-consent-pending .nn-consent-marketing,
+.nn-consent-marketing-hidden {
+    display: none !important;
+}
+
+body.nn-consent-all:not(.nn-consent-no-marketing) .nn-consent-marketing.nn-ad-mobile-wrap,
+body.nn-consent-all:not(.nn-consent-no-marketing) .nn-ad-mobile-wrap.nn-consent-marketing:not(.nn-consent-marketing-hidden) {
+    display: block;
+}
+
+body.nn-consent-all:not(.nn-consent-no-marketing) .nn-consent-marketing:not(.nn-ad-mobile-wrap):not(.nn-consent-marketing-hidden) {
+    display: block;
+}

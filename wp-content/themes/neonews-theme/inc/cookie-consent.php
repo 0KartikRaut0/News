@@ -10,6 +10,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * When the NeoNews Privacy plugin is active it owns all consent functionality.
+ * This file becomes a lightweight fallback that:
+ *  - delegates neonews_cookie_allows() to an open-gate (true) so ads/tracking
+ *    work without errors when the plugin is deactivated.
+ *  - skips registering any hooks so there are no duplicates.
+ */
+if ( function_exists( 'neonews_privacy_enabled' ) ) {
+    // Plugin is active — only define the global wrappers if somehow they were
+    // not already defined (they always will be, but be safe).
+    if ( ! function_exists( 'neonews_cookie_allows' ) ) {
+        function neonews_cookie_allows( $category ) {
+            return true; // open gate — plugin handles the real logic
+        }
+    }
+    return; // stop processing the rest of this file
+}
+
+/**
  * Is cookie banner enabled?
  *
  * @return bool
