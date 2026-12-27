@@ -25,13 +25,11 @@ class NeoNews_Expiry_Scheduler {
 		add_action( self::CRON_HOOK,   array( __CLASS__, 'run_batch' ) );
 		add_action( self::SINGLE_HOOK, array( __CLASS__, 'run_single' ) );
 
-		// Two hooks needed:
-		// 1. template_redirect  — catches published posts that are marked expired.
-		// 2. pre_handle_404     — catches draft/trash posts whose URLs return 404.
-		//    This filter fires inside WP::handle_404() just before WP sets is_404,
-		//    giving us a chance to serve our own page instead.
-		add_action( 'template_redirect',       array( __CLASS__, 'intercept_published' ) );
-		add_filter( 'pre_handle_404',          array( __CLASS__, 'intercept_404' ), 10, 2 );
+		// Single hook on template_redirect covers ALL cases:
+		// - For published expired posts: queried object is set, we detect it directly.
+		// - For draft/trash expired posts: WP sets is_404, but we detect by URI lookup
+		//   and render our page before the 404 template loads.
+		add_action( 'template_redirect', array( __CLASS__, 'intercept_any' ), 1 );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -39,69 +37,47 @@ class NeoNews_Expiry_Scheduler {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Hook 1: template_redirect
-	 * Handles the case where the post is still 'publish' but marked expired
-	 * (e.g. restored then expired again, or META_DONE set before status change).
+	 * Runs on template_redirect (priority 1 — before anything else).
+	 *
+	 * Covers two cases:
+	 *   A) Post is singular and published — get_queried_object_id() works.
+	 *   B) Post is draft/trash — WP resolves to 404, is_404() is true,
+	 *      but template_redirect still fires before the template is loaded.
+	 *      We detect the slug from $wp->query_vars or REQUEST_URI.
 	 */
-	public static function intercept_published() {
-		if ( ! is_singular( 'post' ) ) {
+	public static function intercept_any() {
+		if ( is_admin() ) {
 			return;
 		}
-		$post_id = get_queried_object_id();
+
+		$post_id = 0;
+
+		// Case A: published post (queried object is available).
+		if ( is_singular( 'post' ) ) {
+			$post_id = get_queried_object_id();
+		}
+
+		// Case B: 404 — look up the slug ourselves.
+		if ( ! $post_id && is_404() ) {
+			$post_id = self::find_post_id_from_uri();
+		}
+
 		if ( ! $post_id ) {
 			return;
 		}
-		self::maybe_serve_expiry_page( $post_id );
-	}
 
-	/**
-	 * Hook 2: pre_handle_404 filter
-	 * WordPress calls WP::handle_404() when no content matched the query.
-	 * This filter fires at the very top of that method — before is_404 is set —
-	 * so we can look up the slug in the DB regardless of post_status and serve
-	 * our expiry page instead of letting WP continue to a 404 template.
-	 *
-	 * Returning true from this filter tells WP to skip its own 404 handling.
-	 *
-	 * @param bool  $preempt Whether to short-circuit 404 handling.
-	 * @param WP_Query $wp_query Current query.
-	 * @return bool
-	 */
-	public static function intercept_404( $preempt, $wp_query ) {
-		if ( is_admin() || ! $wp_query->is_main_query() ) {
-			return $preempt;
-		}
-
-		$post_id = self::find_post_id_from_uri();
-		if ( ! $post_id ) {
-			return $preempt;
-		}
-
-		if ( self::maybe_serve_expiry_page( $post_id ) ) {
-			return true; // tell WP to skip 404 handling — we already output the page.
-		}
-
-		return $preempt;
-	}
-
-	/**
-	 * Check if a post ID is expired and serve the page (or redirect admin).
-	 * Returns true if it handled the request, false if it did nothing.
-	 *
-	 * @param int $post_id Post ID.
-	 * @return bool
-	 */
-	private static function maybe_serve_expiry_page( $post_id ) {
+		// Only act on posts explicitly marked expired by this plugin.
 		if ( ! get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, true ) ) {
-			return false;
+			return;
 		}
 
-		// A currently published post should display normally (e.g. after restore).
+		// If restored (back to publish), show normally.
 		$post = get_post( $post_id );
 		if ( ! $post || 'publish' === $post->post_status ) {
-			return false;
+			return;
 		}
 
+		// Admin/editor → review screen.
 		if ( current_user_can( 'edit_posts' ) ) {
 			wp_safe_redirect(
 				admin_url( 'admin.php?page=' . NeoNews_Expiry_Admin::PAGE_SLUG . '&nn_highlighted=' . $post_id )
@@ -109,43 +85,41 @@ class NeoNews_Expiry_Scheduler {
 			exit;
 		}
 
+		// Public visitor → expiry page.
 		self::render_expiry_page( $post_id );
 		exit;
 	}
 
 	/**
-	 * Look up a post ID by slug from the current REQUEST_URI.
-	 * Searches all post statuses so draft/trash slugs are found.
+	 * Find a post ID by slug from query vars or REQUEST_URI.
+	 * Searches ALL post statuses (draft, trash, etc.).
 	 *
 	 * @return int Post ID or 0.
 	 */
 	private static function find_post_id_from_uri() {
 		global $wpdb, $wp;
 
-		// Try query var first (populated at 'wp' action and later).
+		// 1. Use WP query var if available.
 		$name = '';
 		if ( ! empty( $wp->query_vars['name'] ) ) {
 			$name = $wp->query_vars['name'];
-		} elseif ( ! empty( $wp->query_vars['pagename'] ) ) {
-			return 0; // page, not post.
 		}
 
-		// Fall back to last URI path segment.
+		// 2. Fall back: last non-empty path segment of REQUEST_URI.
 		if ( ! $name ) {
 			$raw_uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 			$path     = (string) parse_url( $raw_uri, PHP_URL_PATH );
 			$segments = array_values( array_filter( explode( '/', $path ) ) );
-			if ( empty( $segments ) ) {
-				return 0;
+			if ( ! empty( $segments ) ) {
+				$name = sanitize_title( end( $segments ) );
 			}
-			$name = sanitize_title( end( $segments ) );
 		}
 
 		if ( ! $name ) {
 			return 0;
 		}
 
-		return (int) $wpdb->get_var(
+		$found = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT ID FROM {$wpdb->posts}
 				 WHERE post_name = %s
@@ -154,6 +128,8 @@ class NeoNews_Expiry_Scheduler {
 				$name
 			)
 		);
+
+		return $found;
 	}
 
 	/**
