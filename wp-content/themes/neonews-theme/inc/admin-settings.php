@@ -304,9 +304,12 @@ function neonews_render_guest_activity_page() {
     }
 
     $like_count = 0;
+    $view_count = 0;
     foreach ( $log as $entry ) {
         if ( 'like' === ( $entry['type'] ?? '' ) ) {
             ++$like_count;
+        } elseif ( 'view' === ( $entry['type'] ?? '' ) ) {
+            ++$view_count;
         }
     }
 
@@ -327,6 +330,11 @@ function neonews_render_guest_activity_page() {
                         'icon'  => '❤️',
                         'value' => number_format_i18n( $like_count ),
                         'label' => __( 'Like signals', 'neonews' ),
+                    ),
+                    array(
+                        'icon'  => '👁',
+                        'value' => number_format_i18n( $view_count ),
+                        'label' => __( 'Guest views', 'neonews' ),
                     ),
                 ),
                 'actions'  => function_exists( 'neonews_admin_shell_default_actions' ) ? neonews_admin_shell_default_actions() : array(),
