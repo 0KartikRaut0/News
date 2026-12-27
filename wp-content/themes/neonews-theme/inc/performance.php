@@ -357,7 +357,7 @@ function neonews_needs_membership_assets() {
             'templates/template-profile.php',
             'templates/template-account.php',
             'templates/template-exclusive.php',
-            'neonews-membership/templates/exclusive.php', // plugin-registered template key
+            'neonews-membership/templates/exclusive.php',
         )
     ) ) {
         return true;

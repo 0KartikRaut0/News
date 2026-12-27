@@ -1,0 +1,291 @@
+/**
+ * NeoNews Auth Plugin — Auth Styles
+ *
+ * Extracted from wp-content/themes/neonews-theme/css/newspulse.css
+ * Covers: modal, auth buttons, mobile auth, header auth, account login CTA.
+ *
+ * @package NeoNewsAuth
+ */
+
+/* ── Auth header (desktop) ──────────────────────────────────────────────────── */
+.nn-auth-header {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+/* ── Auth-sized buttons ─────────────────────────────────────────────────────── */
+.nn-btn-auth {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.45rem 0.95rem !important;
+    font-size: 0.82rem !important;
+    line-height: 1.2 !important;
+    border-radius: 999px !important;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.nn-btn-auth.nn-btn-outline {
+    background: transparent !important;
+    border: 1.5px solid var(--nn-border-color) !important;
+    color: var(--nn-text-primary) !important;
+}
+
+.nn-btn-auth.nn-btn-outline:hover {
+    border-color: var(--nn-primary) !important;
+    color: var(--nn-primary) !important;
+}
+
+.nn-btn-signup {
+    padding: 0.45rem 1rem !important;
+    font-size: 0.85rem !important;
+    border-radius: 999px !important;
+    background: var(--nn-gradient) !important;
+    color: #fff !important;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ── Mobile auth section ────────────────────────────────────────────────────── */
+.nn-mobile-auth {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-bottom: 1px solid var(--nn-border-color);
+    flex-wrap: wrap;
+}
+
+.nn-mobile-auth-guest,
+.nn-mobile-auth-logged-in {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-bottom: 1px solid var(--nn-border-color);
+}
+
+.nn-mobile-auth-logged-in .nn-mobile-logout {
+    grid-column: 1 / -1;
+    justify-self: center;
+}
+
+/* ── Auth modal ─────────────────────────────────────────────────────────────── */
+.nn-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+}
+
+.nn-modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.nn-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.nn-modal-dialog {
+    position: relative;
+    background: var(--nn-bg-primary);
+    border-radius: var(--nn-radius-xl);
+    padding: 2rem;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.2);
+}
+
+.nn-modal-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--nn-text-muted);
+}
+
+.nn-modal-dialog-auth {
+    max-height: min(92vh, 720px);
+    overflow-y: auto;
+}
+
+/* ── Auth tab strip ─────────────────────────────────────────────────────────── */
+.nn-auth-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--nn-border, #e2e8f0);
+}
+
+.nn-auth-tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: -1px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--nn-muted, #64748b);
+}
+
+.nn-auth-tab.is-active {
+    color: var(--nn-primary, #2563eb);
+    border-bottom-color: var(--nn-primary, #2563eb);
+}
+
+/* ── Auth form panels ───────────────────────────────────────────────────────── */
+.nn-auth-form-register {
+    max-height: 50vh;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.nn-auth-panel[hidden] {
+    display: none !important;
+}
+
+.nn-auth-error {
+    color: var(--nn-danger, #dc2626);
+    font-size: 0.875rem;
+    margin-top: 0.75rem;
+}
+
+.nn-auth-success {
+    color: #15803d;
+    font-size: 0.9rem;
+    margin: 0.75rem 0 0;
+}
+
+.nn-auth-footer {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: var(--nn-text-secondary);
+}
+
+.nn-auth-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--nn-primary);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.nn-auth-link-btn:hover {
+    color: var(--nn-primary-dark);
+}
+
+/* ── btn-full (used in modal) ───────────────────────────────────────────────── */
+.nn-btn-full {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+/* ── Account login / sign-up CTA block (shortcode guest view) ───────────────── */
+.nn-auth-cta-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.nn-account-login.nn-auth-cta {
+    text-align: center;
+    padding: 2rem;
+}
+
+/* ── Password show/hide wrapper ─────────────────────────────────────────────── */
+.nn-pass-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.nn-pass-wrap .nn-form-input {
+    flex: 1;
+    padding-right: 2.8rem;
+}
+
+.nn-pass-toggle {
+    position: absolute;
+    right: 0.55rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    line-height: 1;
+    color: var(--nn-text-muted);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: color 0.15s;
+}
+
+.nn-pass-toggle:hover {
+    color: var(--nn-primary);
+}
+
+.nn-pass-icon {
+    pointer-events: none;
+    font-style: normal;
+}
+
+/* ── Username availability feedback ─────────────────────────────────────────── */
+.nn-username-feedback {
+    display: block;
+    font-size: 0.78rem;
+    margin-top: 0.2rem;
+    min-height: 1.1em;
+    transition: color 0.2s;
+    color: var(--nn-text-muted);
+}
+
+.nn-username-feedback.nn-uf-ok {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.nn-username-feedback.nn-uf-err {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+/* ── Responsive overrides ───────────────────────────────────────────────────── */
+@media (max-width: 991px) {
+    .nn-auth-header {
+        display: none;
+    }
+
+    .nn-mobile-auth {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+    }
+
+    .nn-mobile-auth .nn-logout-link {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 0.5rem;
+    }
+}

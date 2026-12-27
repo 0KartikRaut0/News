@@ -22,10 +22,15 @@
         initHomeSectionTemplates();
         initLazyLoading();
         initBackToTop();
-        initUserMenu();
-        initLogoutConfirm();
-        initAuthModal();
-        showLogoutToast();
+        // Auth UI is handled by the neonews-auth plugin (public/js/auth.js) when active.
+        // Skip the theme's own auth init when the plugin script is present on the page.
+        var _authPluginActive = !!document.querySelector('script[src*="neonews-auth/public/js/auth"]');
+        if (!_authPluginActive) {
+            initUserMenu();
+            initLogoutConfirm();
+            initAuthModal();
+            showLogoutToast();
+        }
         initCookieConsent();
         initProfilePhotoPreview();
         initInlineVideos();

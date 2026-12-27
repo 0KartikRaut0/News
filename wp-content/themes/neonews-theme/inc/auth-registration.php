@@ -3,10 +3,19 @@
  * Auth modal: registration fields, sign-up, and password reset.
  *
  * @package NeoNews
+ *
+ * NOTE: When the neonews-auth plugin is active, all functions below are skipped
+ * (the plugin owns them). This file acts as a fallback when the plugin is inactive.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
+}
+
+// If the neonews-auth plugin is active it already defined these functions and
+// AJAX handlers. Skip this entire file to avoid redeclaration errors.
+if ( function_exists( 'neonews_auth_enabled' ) ) {
+    return;
 }
 
 /**

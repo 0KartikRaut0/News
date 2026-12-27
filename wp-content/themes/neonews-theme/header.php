@@ -214,7 +214,7 @@ if ( $nn_show_datetime_bar || $nn_show_weather_bar || $nn_show_social_bar ) :
 
             <div class="nn-header-actions">
 
-                <?php if ( neonews_is_feature_enabled( 'show_header_auth' ) ) : ?>
+                <?php if ( neonews_is_feature_enabled( 'show_header_auth' ) && function_exists( 'neonews_auth_enabled' ) ) : ?>
                     <?php neonews_header_user_menu(); ?>
                 <?php endif; ?>
 
@@ -347,7 +347,7 @@ if ( $nn_show_datetime_bar || $nn_show_weather_bar || $nn_show_social_bar ) :
     </div>
     <?php endif; ?>
 
-    <?php if ( neonews_is_feature_enabled( 'show_header_auth' ) ) : ?>
+    <?php if ( neonews_is_feature_enabled( 'show_header_auth' ) && function_exists( 'neonews_auth_enabled' ) ) : ?>
         <?php neonews_render_mobile_account_section(); ?>
     <?php endif; ?>
 

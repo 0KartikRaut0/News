@@ -329,14 +329,9 @@ function neonews_render_mobile_account_section() {
         <?php
         return;
     }
-    ?>
-    <div class="nn-mobile-auth nn-mobile-auth-guest">
-        <button type="button" class="nn-btn nn-btn-outline nn-btn-auth nn-open-login"><?php esc_html_e( 'Sign In', 'neonews' ); ?></button>
-        <?php if ( neonews_auth_registration_enabled() ) : ?>
-        <button type="button" class="nn-btn nn-btn-signup nn-btn-auth nn-open-signup"><?php esc_html_e( 'Sign up', 'neonews' ); ?></button>
-        <?php endif; ?>
-    </div>
-    <?php
+    // Plugin outputs guest auth buttons via this action hook.
+    // If the plugin is inactive, nothing renders (mobile auth section disappears).
+    do_action( 'neonews_mobile_auth_ui' );
 }
 
 /**
@@ -366,10 +361,13 @@ function neonews_header_user_menu() {
     } else {
         ?>
         <div class="nn-auth-header">
-        <button type="button" class="nn-btn nn-btn-outline nn-btn-auth nn-open-login"><?php esc_html_e( 'Sign In', 'neonews' ); ?></button>
-        <?php if ( neonews_auth_registration_enabled() ) : ?>
-        <button type="button" class="nn-btn nn-btn-signup nn-btn-auth nn-open-signup"><?php esc_html_e( 'Sign up', 'neonews' ); ?></button>
-        <?php endif; ?>
+        <?php
+        // Plugin outputs the guest buttons via this action hook.
+        // If the plugin is inactive, nothing is hooked and the div stays empty
+        // (the whole section is already guarded by show_header_auth + function_exists
+        // checks in header.php).
+        do_action( 'neonews_header_auth_ui' );
+        ?>
         </div>
         <?php
     }
@@ -764,6 +762,10 @@ function neonews_get_comment_badge_html( $comment ) {
  */
 function neonews_account_shortcode() {
     if ( ! is_user_logged_in() ) {
+        // Only show the sign-in CTA if the auth plugin is active (modal is available).
+        if ( ! function_exists( 'neonews_auth_enabled' ) ) {
+            return '';
+        }
         ob_start();
         ?>
         <div class="nn-account-login nn-page-card nn-auth-cta">
@@ -771,7 +773,7 @@ function neonews_account_shortcode() {
             <p><?php esc_html_e( 'Track your reading history, likes, comments, and shares.', 'neonews' ); ?></p>
             <div class="nn-auth-cta-buttons">
                 <button type="button" class="nn-btn nn-open-login"><?php esc_html_e( 'Sign In', 'neonews' ); ?></button>
-                <?php if ( neonews_auth_registration_enabled() ) : ?>
+                <?php if ( function_exists( 'neonews_auth_registration_enabled' ) && neonews_auth_registration_enabled() ) : ?>
                 <button type="button" class="nn-btn nn-btn-outline nn-open-signup"><?php esc_html_e( 'Create account', 'neonews' ); ?></button>
                 <?php endif; ?>
             </div>
@@ -1020,7 +1022,11 @@ function neonews_footer_extras() {
         );
     }
 
-    neonews_render_auth_modal();
+    // Auth modal is now owned by the neonews-auth plugin (hooks wp_footer itself).
+    // Fall back to the theme function only if the plugin is not active.
+    if ( ! function_exists( 'neonews_auth_enabled' ) && function_exists( 'neonews_render_auth_modal' ) ) {
+        neonews_render_auth_modal();
+    }
     neonews_render_toast_container();
 }
 add_action( 'wp_footer', 'neonews_footer_extras', 5 );
