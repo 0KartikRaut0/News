@@ -556,19 +556,32 @@ class NeoNews_Security_Scanner {
     private static function check_code_vulnerabilities() {
         $findings = array();
 
-        // Check for unescaped output in theme (simulated for now, could be real scan).
-        // In a real scenario, this would use a static analysis engine.
-        $theme_file = WP_CONTENT_DIR . '/themes/neonews-theme/inc/newspulse-features.php';
-        if ( file_exists( $theme_file ) ) {
-            $content = file_get_contents( $theme_file );
-            if ( strpos( $content, 'OutputNotEscaped' ) !== false ) {
-                $findings[] = self::finding(
-                    'fix_code_xss',
-                    'high',
-                    __( 'Potential XSS in theme files', 'neonews-security' ),
-                    __( 'Found unescaped output in newspulse-features.php. These should be wrapped in escaping functions.', 'neonews-security' )
-                );
+        $files = array(
+            WP_CONTENT_DIR . '/themes/neonews-theme/inc/newspulse-features.php',
+            WP_CONTENT_DIR . '/themes/neonews-theme/single.php',
+            WP_CONTENT_DIR . '/plugins/neonews-core/admin/class-analytics-dashboard.php',
+            WP_CONTENT_DIR . '/plugins/neonews-newsletter/inc/class-ajax.php',
+            WP_CONTENT_DIR . '/plugins/neonews-membership/inc/class-membership-display.php',
+        );
+
+        $vulnerable = false;
+        foreach ( $files as $file ) {
+            if ( file_exists( $file ) ) {
+                $content = file_get_contents( $file );
+                if ( preg_match( '/echo\s+\$[a-zA-Z_].*OutputNotEscaped/i', $content ) ) {
+                    $vulnerable = true;
+                    break;
+                }
             }
+        }
+
+        if ( $vulnerable ) {
+            $findings[] = self::finding(
+                'fix_code_xss',
+                'high',
+                __( 'Potential XSS in theme/plugin files', 'neonews-security' ),
+                __( 'Found unescaped output with security ignore tags. These should be wrapped in escaping functions.', 'neonews-security' )
+            );
         }
 
         return $findings;

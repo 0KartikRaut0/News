@@ -167,13 +167,20 @@ class NeoNews_Threat_Analyzer {
 
         $actions = array();
         foreach ( $findings as $f ) {
+            $is_fixable = ! empty( $f['fixable'] );
+            $title      = $f['title'];
+            
+            if ( ! $is_fixable ) {
+                $title = __( 'Manual action needed: ', 'neonews-security' ) . $title;
+            }
+
             $actions[] = array(
                 'id'          => $f['id'],
                 'severity'    => $f['severity'],
-                'title'       => $f['title'],
+                'title'       => $title,
                 'detail'      => $f['detail'],
-                'fixable'     => ! empty( $f['fixable'] ),
-                'button_label'=> ! empty( $f['fixable'] )
+                'fixable'     => $is_fixable,
+                'button_label'=> $is_fixable
                     ? __( 'Fix automatically', 'neonews-security' )
                     : __( 'View instructions', 'neonews-security' ),
                 'instruction' => self::manual_instruction( $f['id'] ),
