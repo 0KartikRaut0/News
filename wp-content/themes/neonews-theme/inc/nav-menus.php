@@ -23,8 +23,10 @@ function neonews_get_company_nav_slugs() {
  *
  * @return string
  */
-function neonews_get_exclusive_nav_label() {
-    return '<span class="nn-nav-premium-label"><span class="nn-nav-star" aria-hidden="true">★</span> ' . esc_html__( 'Exclusive', 'neonews' ) . '</span>';
+if ( ! function_exists( 'neonews_get_exclusive_nav_label' ) ) {
+    function neonews_get_exclusive_nav_label() {
+        return '<span class="nn-nav-premium-label"><span class="nn-nav-star" aria-hidden="true">★</span> ' . esc_html__( 'Exclusive', 'neonews' ) . '</span>';
+    }
 }
 
 /**
