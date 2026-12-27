@@ -3,9 +3,11 @@
  * Post meta box — lets editors set an expiry date/time and action on any post.
  *
  * Meta keys stored:
- *   _nn_expiry_date    — UTC timestamp (int) or '' when not set.
- *   _nn_expiry_action  — 'unpublish' (default) | 'trash'
- *   _nn_expired        — '1' once the scheduler has acted, '' otherwise.
+ *   _nn_expiry_date      — UTC timestamp (int) or '' when not set.
+ *   _nn_expiry_action    — 'unpublish' (default) | 'trash'
+ *   _nn_expiry_set_by    — user ID of whoever scheduled the expiry.
+ *   _nn_expired          — '1' once the scheduler has acted, '' otherwise.
+ *   _nn_expired_by       — user ID (or 0 = cron) who triggered the expiry.
  *
  * @package NeoNews_Expiry
  */
@@ -16,9 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class NeoNews_Expiry_Meta {
 
-	const META_DATE   = '_nn_expiry_date';
-	const META_ACTION = '_nn_expiry_action';
-	const META_DONE   = '_nn_expired';
+	const META_DATE     = '_nn_expiry_date';
+	const META_ACTION   = '_nn_expiry_action';
+	const META_SET_BY   = '_nn_expiry_set_by';
+	const META_DONE     = '_nn_expired';
+	const META_DONE_BY  = '_nn_expired_by';
 
 	public static function init() {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_box' ) );
@@ -50,9 +54,11 @@ class NeoNews_Expiry_Meta {
 	public static function render_meta_box( $post ) {
 		wp_nonce_field( 'nn_expiry_save', 'nn_expiry_nonce' );
 
-		$ts     = get_post_meta( $post->ID, self::META_DATE, true );
-		$action = get_post_meta( $post->ID, self::META_ACTION, true ) ?: 'unpublish';
-		$done   = get_post_meta( $post->ID, self::META_DONE, true );
+		$ts       = get_post_meta( $post->ID, self::META_DATE, true );
+		$action   = get_post_meta( $post->ID, self::META_ACTION, true ) ?: 'unpublish';
+		$done     = get_post_meta( $post->ID, self::META_DONE, true );
+		$set_by   = (int) get_post_meta( $post->ID, self::META_SET_BY, true );
+		$done_by  = get_post_meta( $post->ID, self::META_DONE_BY, true );
 
 		// Convert stored UTC timestamp to WP local time for the input.
 		$local_value = '';
@@ -66,10 +72,24 @@ class NeoNews_Expiry_Meta {
 		<div class="nn-expiry-wrap" style="font-size:13px;">
 
 			<?php if ( $done ) : ?>
-			<p class="nn-expiry-done" style="color:#b32d2e;font-weight:600;margin:0 0 8px;">
+			<p class="nn-expiry-done" style="color:#b32d2e;font-weight:600;margin:0 0 4px;">
 				<?php esc_html_e( '✓ This post has expired.', 'neonews-expiry' ); ?>
 			</p>
+			<?php
+			if ( '' !== $done_by ) {
+				$actor = ( '0' === (string) $done_by )
+					? __( 'Auto (scheduled)', 'neonews-expiry' )
+					: get_the_author_meta( 'display_name', (int) $done_by );
+				echo '<p style="color:#646970;font-size:11px;margin:0 0 8px;">' . esc_html__( 'Expired by:', 'neonews-expiry' ) . ' <strong>' . esc_html( $actor ) . '</strong></p>';
+			}
+			?>
 			<?php endif; ?>
+		<?php if ( $set_by && ! $done ) : ?>
+			<p style="color:#646970;font-size:11px;margin:0 0 6px;">
+				<?php esc_html_e( 'Scheduled by:', 'neonews-expiry' ); ?>
+				<strong><?php echo esc_html( get_the_author_meta( 'display_name', $set_by ) ); ?></strong>
+			</p>
+		<?php endif; ?>
 
 			<p style="margin:0 0 6px;">
 				<label for="nn_expiry_date" style="display:block;font-weight:600;margin-bottom:3px;">
@@ -149,7 +169,9 @@ class NeoNews_Expiry_Meta {
 		if ( ! empty( $_POST['nn_expiry_clear'] ) ) {
 			delete_post_meta( $post_id, self::META_DATE );
 			delete_post_meta( $post_id, self::META_ACTION );
+			delete_post_meta( $post_id, self::META_SET_BY );
 			delete_post_meta( $post_id, self::META_DONE );
+			delete_post_meta( $post_id, self::META_DONE_BY );
 			NeoNews_Expiry_Scheduler::unschedule( $post_id );
 			return;
 		}
@@ -169,9 +191,11 @@ class NeoNews_Expiry_Meta {
 					$expiry_action = 'unpublish';
 				}
 				update_post_meta( $post_id, self::META_ACTION, $expiry_action );
+				update_post_meta( $post_id, self::META_SET_BY, get_current_user_id() );
 
 				// Reset done flag if date changed.
 				delete_post_meta( $post_id, self::META_DONE );
+				delete_post_meta( $post_id, self::META_DONE_BY );
 
 				// (Re-)schedule the cron event for this post.
 				NeoNews_Expiry_Scheduler::schedule( $post_id, $ts );

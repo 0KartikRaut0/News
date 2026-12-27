@@ -106,6 +106,8 @@ class NeoNews_Expiry_Admin {
 					break;
 
 				case 'delete':
+					// Log the permanent deletion before removing the post.
+					NeoNews_Expiry_Log::write( $post_id, 'deleted', get_current_user_id() );
 					// Permanently delete — bypass trash.
 					wp_delete_post( $post_id, true );
 					break;
@@ -142,6 +144,12 @@ class NeoNews_Expiry_Admin {
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Action completed successfully.', 'neonews-expiry' ); ?></p></div>
 			<?php endif; ?>
 
+			<?php if ( ! empty( $_GET['nn_highlighted'] ) ) : ?>
+			<div class="notice notice-warning is-dismissible">
+				<p><?php esc_html_e( '⚠ You tried to visit an expired post on the frontend. It has been blocked. Review it below.', 'neonews-expiry' ); ?></p>
+			</div>
+			<?php endif; ?>
+
 			<p class="description" style="margin:8px 0 16px;">
 				<?php esc_html_e( 'These posts have passed their expiry time. They are no longer visible to the public. Review and choose to restore, permanently delete, or dismiss each post.', 'neonews-expiry' ); ?>
 			</p>
@@ -153,50 +161,76 @@ class NeoNews_Expiry_Admin {
 			</div>
 			<?php else : ?>
 
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG ) ); ?>">
+			<form method="post" id="nn-expiry-form" action="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG ) ); ?>">
 				<?php wp_nonce_field( 'nn_expiry_bulk' ); ?>
 
-				<div class="tablenav top">
-					<div class="alignleft actions bulkactions">
-						<select name="nn_bulk_action">
-							<option value=""><?php esc_html_e( '— Bulk action —', 'neonews-expiry' ); ?></option>
-							<option value="restore"><?php esc_html_e( 'Restore (re-publish)', 'neonews-expiry' ); ?></option>
-							<option value="delete"><?php esc_html_e( 'Delete permanently', 'neonews-expiry' ); ?></option>
-						</select>
-						<input type="submit" class="button action" value="<?php esc_attr_e( 'Apply', 'neonews-expiry' ); ?>" />
+				<?php
+				// Reusable bulk bar markup — rendered top & bottom.
+				$bulk_bar = function( $pos ) {
+					?>
+					<div class="tablenav <?php echo esc_attr( $pos ); ?>">
+						<div class="alignleft actions bulkactions">
+							<select name="nn_bulk_action" class="nn-bulk-select">
+								<option value=""><?php esc_html_e( '— Bulk action —', 'neonews-expiry' ); ?></option>
+								<option value="restore"><?php esc_html_e( '↩ Restore (re-publish)', 'neonews-expiry' ); ?></option>
+								<option value="delete"><?php esc_html_e( '🗑 Delete permanently', 'neonews-expiry' ); ?></option>
+							</select>
+							<button type="submit" class="button action nn-bulk-apply"><?php esc_html_e( 'Apply', 'neonews-expiry' ); ?></button>
+							<span class="nn-selected-count" style="margin-left:10px;color:#646970;font-size:13px;line-height:28px;"></span>
+						</div>
+						<br class="clear" />
 					</div>
-					<br class="clear" />
-				</div>
+					<?php
+				};
+				$bulk_bar( 'top' );
+				?>
 
 				<table class="wp-list-table widefat fixed striped posts nn-expiry-table">
 					<thead>
 						<tr>
-							<td class="manage-column check-column"><input type="checkbox" id="nn-check-all" /></td>
+							<td class="manage-column check-column">
+								<input type="checkbox" id="nn-check-all-top" class="nn-check-all" title="<?php esc_attr_e( 'Select all', 'neonews-expiry' ); ?>" />
+							</td>
 							<th class="manage-column"><?php esc_html_e( 'Title', 'neonews-expiry' ); ?></th>
 							<th class="manage-column" style="width:140px;"><?php esc_html_e( 'Author', 'neonews-expiry' ); ?></th>
 							<th class="manage-column" style="width:160px;"><?php esc_html_e( 'Expired on', 'neonews-expiry' ); ?></th>
-							<th class="manage-column" style="width:110px;"><?php esc_html_e( 'Was status', 'neonews-expiry' ); ?></th>
+							<th class="manage-column" style="width:110px;"><?php esc_html_e( 'Status', 'neonews-expiry' ); ?></th>
 							<th class="manage-column" style="width:220px;"><?php esc_html_e( 'Actions', 'neonews-expiry' ); ?></th>
 						</tr>
 					</thead>
+					<tfoot>
+						<tr>
+							<td class="manage-column check-column">
+								<input type="checkbox" id="nn-check-all-bottom" class="nn-check-all" title="<?php esc_attr_e( 'Select all', 'neonews-expiry' ); ?>" />
+							</td>
+							<th class="manage-column"><?php esc_html_e( 'Title', 'neonews-expiry' ); ?></th>
+							<th class="manage-column"><?php esc_html_e( 'Author', 'neonews-expiry' ); ?></th>
+							<th class="manage-column"><?php esc_html_e( 'Expired on', 'neonews-expiry' ); ?></th>
+							<th class="manage-column"><?php esc_html_e( 'Status', 'neonews-expiry' ); ?></th>
+							<th class="manage-column"><?php esc_html_e( 'Actions', 'neonews-expiry' ); ?></th>
+						</tr>
+					</tfoot>
 					<tbody>
-					<?php foreach ( $posts as $post ) :
+					<?php
+					$highlighted = ! empty( $_GET['nn_highlighted'] ) ? (int) $_GET['nn_highlighted'] : 0;
+					foreach ( $posts as $post ) :
 						$expiry_ts  = (int) get_post_meta( $post->ID, NeoNews_Expiry_Meta::META_DATE, true );
 						$expiry_fmt = $expiry_ts
 							? get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $expiry_ts ), get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) )
 							: '—';
-						$edit_url   = get_edit_post_link( $post->ID );
-						$preview    = get_preview_post_link( $post->ID );
+						$edit_url       = get_edit_post_link( $post->ID );
+						$preview        = get_preview_post_link( $post->ID );
+						$is_highlighted = ( $highlighted && $highlighted === $post->ID );
 
 						$action_base = add_query_arg( array(
-							'page'    => self::PAGE_SLUG,
-							'nn_post' => $post->ID,
+							'page'     => self::PAGE_SLUG,
+							'nn_post'  => $post->ID,
 							'_wpnonce' => wp_create_nonce( 'nn_expiry_action' ),
 						), admin_url( 'admin.php' ) );
 					?>
-					<tr>
+					<tr<?php echo $is_highlighted ? ' class="nn-expiry-highlighted"' : ''; ?>>
 						<th scope="row" class="check-column">
-							<input type="checkbox" name="nn_post_ids[]" value="<?php echo esc_attr( $post->ID ); ?>" />
+							<input type="checkbox" name="nn_post_ids[]" value="<?php echo esc_attr( $post->ID ); ?>" class="nn-row-check" />
 						</th>
 						<td class="column-title">
 							<strong>
@@ -232,14 +266,83 @@ class NeoNews_Expiry_Admin {
 					</tbody>
 				</table>
 
+				<?php $bulk_bar( 'bottom' ); ?>
+
 			</form>
 
 			<script>
-			document.getElementById('nn-check-all').addEventListener('change', function() {
-				document.querySelectorAll('input[name="nn_post_ids[]"]').forEach(function(cb) {
-					cb.checked = document.getElementById('nn-check-all').checked;
+			(function () {
+				var form      = document.getElementById('nn-expiry-form');
+				var rowChecks = form.querySelectorAll('.nn-row-check');
+				var allChecks = form.querySelectorAll('.nn-check-all');
+				var counts    = form.querySelectorAll('.nn-selected-count');
+				var total     = rowChecks.length;
+
+				function updateState() {
+					var checked = form.querySelectorAll('.nn-row-check:checked').length;
+
+					// Update "select all" checkboxes — checked / indeterminate / unchecked.
+					allChecks.forEach(function (cb) {
+						if ( checked === 0 ) {
+							cb.checked       = false;
+							cb.indeterminate = false;
+						} else if ( checked === total ) {
+							cb.checked       = true;
+							cb.indeterminate = false;
+						} else {
+							cb.checked       = false;
+							cb.indeterminate = true;
+						}
+					});
+
+					// Update selected count labels.
+					counts.forEach(function (el) {
+						el.textContent = checked
+							? checked + ' <?php echo esc_js( __( 'selected', 'neonews-expiry' ) ); ?>'
+							: '';
+					});
+				}
+
+				// Toggle all rows when a "select all" checkbox changes.
+				allChecks.forEach(function (cb) {
+					cb.addEventListener('change', function () {
+						rowChecks.forEach(function (r) { r.checked = cb.checked; });
+						// Sync the other "select all" checkbox.
+						allChecks.forEach(function (other) {
+							other.checked       = cb.checked;
+							other.indeterminate = false;
+						});
+						updateState();
+					});
 				});
-			});
+
+				// Update state whenever a row checkbox changes.
+				rowChecks.forEach(function (cb) {
+					cb.addEventListener('change', updateState);
+				});
+
+				// Validate before bulk submit.
+				form.addEventListener('submit', function (e) {
+					var action  = form.querySelector('.nn-bulk-select') ? form.querySelector('.nn-bulk-select').value : '';
+					var checked = form.querySelectorAll('.nn-row-check:checked').length;
+
+					if ( ! action ) {
+						e.preventDefault();
+						alert('<?php echo esc_js( __( 'Please select a bulk action first.', 'neonews-expiry' ) ); ?>');
+						return;
+					}
+					if ( checked === 0 ) {
+						e.preventDefault();
+						alert('<?php echo esc_js( __( 'Please select at least one post.', 'neonews-expiry' ) ); ?>');
+						return;
+					}
+					if ( 'delete' === action ) {
+						if ( ! confirm('<?php echo esc_js( __( 'Permanently delete the selected posts? This cannot be undone.', 'neonews-expiry' ) ); ?>') ) {
+							e.preventDefault();
+						}
+					}
+				});
+			})();
 			</script>
 
 			<?php endif; ?>
@@ -342,6 +445,10 @@ class NeoNews_Expiry_Admin {
 			.nn-expiry-status { display:inline-block; padding:2px 7px; border-radius:3px; font-size:11px; font-weight:600; background:#f0f0f1; color:#3c434a; }
 			.nn-expiry-status--trash { background:#f8d7da; color:#842029; }
 			.nn-expiry-status--draft { background:#fff3cd; color:#664d03; }
+			.nn-expiry-highlighted { background:#fff8e1 !important; outline:2px solid #f0a500; }
+			.nn-expiry-highlighted td { border-top:2px solid #f0a500 !important; border-bottom:2px solid #f0a500 !important; }
+			.nn-row-check:checked + td, tr:has(.nn-row-check:checked) { background:#f0f6fc; }
+			.nn-bulk-select { min-width:180px; }
 		' );
 	}
 

@@ -21,6 +21,7 @@ define( 'NEONEWS_EXPIRY_URL', plugin_dir_url( __FILE__ ) );
 require_once NEONEWS_EXPIRY_DIR . 'includes/class-expiry-meta.php';
 require_once NEONEWS_EXPIRY_DIR . 'includes/class-expiry-scheduler.php';
 require_once NEONEWS_EXPIRY_DIR . 'includes/class-expiry-admin.php';
+require_once NEONEWS_EXPIRY_DIR . 'includes/class-expiry-log.php';
 
 final class NeoNews_Expiry {
 
@@ -37,16 +38,19 @@ final class NeoNews_Expiry {
 		NeoNews_Expiry_Meta::init();
 		NeoNews_Expiry_Scheduler::init();
 		NeoNews_Expiry_Admin::init();
+		add_action( 'admin_menu', array( 'NeoNews_Expiry_Log', 'register_menu' ), 20 );
 	}
 }
 
 add_action( 'plugins_loaded', array( 'NeoNews_Expiry', 'instance' ) );
+add_action( 'plugins_loaded', array( 'NeoNews_Expiry_Log', 'install' ), 1 );
 
 /* ---------- activation / deactivation ---------- */
 
 register_activation_hook( __FILE__, 'neonews_expiry_activate' );
 function neonews_expiry_activate() {
 	NeoNews_Expiry_Scheduler::register_cron();
+	NeoNews_Expiry_Log::install();
 }
 
 register_deactivation_hook( __FILE__, 'neonews_expiry_deactivate' );

@@ -29,6 +29,168 @@ class NeoNews_Expiry_Scheduler {
 		// Hook the cron handlers.
 		add_action( self::CRON_HOOK,   array( __CLASS__, 'run_batch' ) );
 		add_action( self::SINGLE_HOOK, array( __CLASS__, 'run_single' ) );
+
+		// Block frontend access to expired posts for everyone including admins.
+		add_action( 'template_redirect', array( __CLASS__, 'block_expired_frontend' ) );
+	}
+
+	/**
+	 * Redirect anyone (including admins) away from an expired post on the frontend.
+	 * Admins are sent to the review screen; everyone else gets a 404.
+	 */
+	public static function block_expired_frontend() {
+		if ( is_admin() || ! is_singular( 'post' ) ) {
+			return;
+		}
+
+		$post_id = get_queried_object_id();
+		if ( ! $post_id ) {
+			return;
+		}
+
+		if ( get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, true ) ) {
+			if ( current_user_can( 'edit_posts' ) ) {
+				// Admin / editor — redirect to the review screen.
+				wp_safe_redirect(
+					admin_url( 'admin.php?page=' . NeoNews_Expiry_Admin::PAGE_SLUG . '&nn_highlighted=' . $post_id )
+				);
+				exit;
+			}
+
+			// Everyone else — show a friendly "no longer available" page.
+			$expiry_ts   = (int) get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DATE, true );
+			$removed_fmt = $expiry_ts
+				? get_date_from_gmt(
+					gmdate( 'Y-m-d H:i:s', $expiry_ts ),
+					get_option( 'date_format' )
+				)
+				: '';
+			$site_name  = get_bloginfo( 'name' );
+			$done_by_id = get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE_BY, true );
+			$removed_by = '';
+			if ( '' !== $done_by_id ) {
+				$removed_by = ( '0' === (string) $done_by_id )
+					? get_bloginfo( 'name' ) . ' ' . __( 'Editorial Team', 'neonews-expiry' )
+					: get_the_author_meta( 'display_name', (int) $done_by_id );
+			}
+
+			status_header( 410 ); // 410 Gone — more accurate than 404 for removed content.
+			nocache_headers();
+
+			// Use theme header/footer if available for consistent styling.
+			if ( function_exists( 'get_header' ) ) {
+				get_header();
+				?>
+				<div class="nn-container">
+					<div class="nn-404-content" style="text-align:center;padding:4rem 0;">
+
+						<div style="font-size:4rem;margin-bottom:1rem;" aria-hidden="true">🗞️</div>
+
+						<h1 style="font-size:2rem;margin-bottom:0.75rem;">
+							<?php esc_html_e( 'This news is no longer available', 'neonews-expiry' ); ?>
+						</h1>
+
+						<p style="color:var(--nn-text-secondary,#666);margin-bottom:0.5rem;max-width:520px;margin-left:auto;margin-right:auto;font-size:1.05rem;">
+							<?php
+							printf(
+								/* translators: %s: site name */
+								esc_html__( 'The news article you are looking for has been removed from %s.', 'neonews-expiry' ),
+								'<strong>' . esc_html( $site_name ) . '</strong>'
+							);
+							?>
+						</p>
+
+						<?php if ( $removed_fmt || $removed_by ) : ?>
+						<p style="color:var(--nn-text-secondary,#999);font-size:0.9rem;margin-bottom:2rem;line-height:1.8;">
+							<?php if ( $removed_fmt ) : ?>
+								<?php
+								printf(
+									/* translators: %s: removal date */
+									esc_html__( 'Removed on: %s', 'neonews-expiry' ),
+									'<strong>' . esc_html( $removed_fmt ) . '</strong>'
+								);
+								?>
+								<br>
+							<?php endif; ?>
+							<?php if ( $removed_by ) : ?>
+								<?php
+								printf(
+									/* translators: %s: name of person/team who removed */
+									esc_html__( 'Removed by: %s', 'neonews-expiry' ),
+									'<strong>' . esc_html( $removed_by ) . '</strong>'
+								);
+								?>
+							<?php endif; ?>
+						</p>
+						<?php endif; ?>
+
+						<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nn-btn nn-btn-primary" style="margin-right:0.5rem;">
+							<?php esc_html_e( '← Back to Homepage', 'neonews-expiry' ); ?>
+						</a>
+
+					</div>
+
+					<?php
+					// Show popular / recent posts so the visitor isn't left stranded.
+					$suggest = get_posts( array(
+						'post_type'      => 'post',
+						'post_status'    => 'publish',
+						'posts_per_page' => 4,
+						'meta_key'       => '_neonews_post_views',
+						'orderby'        => 'meta_value_num',
+						'order'          => 'DESC',
+						'no_found_rows'  => true,
+					) );
+
+					if ( empty( $suggest ) ) {
+						$suggest = get_posts( array(
+							'post_type'      => 'post',
+							'post_status'    => 'publish',
+							'posts_per_page' => 4,
+							'no_found_rows'  => true,
+						) );
+					}
+
+					if ( $suggest ) :
+					?>
+					<div class="nn-404-suggestions">
+						<h3 class="nn-section-title nn-text-center" style="margin-bottom:1.5rem;">
+							<?php esc_html_e( 'You might be interested in', 'neonews-expiry' ); ?>
+						</h3>
+						<div class="nn-post-grid">
+							<?php
+							foreach ( $suggest as $suggest_post ) {
+								$GLOBALS['post'] = $suggest_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+								setup_postdata( $suggest_post );
+								get_template_part( 'template-parts/content', 'card' );
+							}
+							wp_reset_postdata();
+							?>
+						</div>
+					</div>
+					<?php endif; ?>
+
+				</div>
+				<?php
+				get_footer();
+			} else {
+				// Fallback: plain HTML if theme functions are unavailable.
+				echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . esc_html( $site_name ) . ' — ' . esc_html__( 'No longer available', 'neonews-expiry' ) . '</title></head><body>';
+				echo '<div style="max-width:600px;margin:80px auto;text-align:center;font-family:sans-serif;">';
+				echo '<div style="font-size:3rem;">🗞️</div>';
+				echo '<h1>' . esc_html__( 'This news is no longer available', 'neonews-expiry' ) . '</h1>';
+				echo '<p>' . sprintf( esc_html__( 'The article you are looking for has been removed from %s.', 'neonews-expiry' ), '<strong>' . esc_html( $site_name ) . '</strong>' ) . '</p>';
+				if ( $removed_fmt ) {
+					echo '<p><small>' . sprintf( esc_html__( 'Removed on: %s', 'neonews-expiry' ), '<strong>' . esc_html( $removed_fmt ) . '</strong>' ) . '</small></p>';
+				}
+				if ( $removed_by ) {
+					echo '<p><small>' . sprintf( esc_html__( 'Removed by: %s', 'neonews-expiry' ), '<strong>' . esc_html( $removed_by ) . '</strong>' ) . '</small></p>';
+				}
+				echo '<p><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( '← Back to Homepage', 'neonews-expiry' ) . '</a></p>';
+				echo '</div></body></html>';
+			}
+			exit;
+		}
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -172,14 +334,21 @@ class NeoNews_Expiry_Scheduler {
 		}
 
 		// Mark done so we don't reprocess.
+		// actor: 0 = cron / automatic, otherwise the logged-in user ID.
+		$actor_id = is_user_logged_in() ? get_current_user_id() : 0;
 		update_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, '1' );
+		update_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE_BY, $actor_id );
+
+		// Write to the expiry log.
+		NeoNews_Expiry_Log::write( $post_id, $action, $actor_id );
 
 		/**
 		 * Fires after a post has been expired.
 		 *
-		 * @param int    $post_id Post ID.
-		 * @param string $action  'unpublish' or 'trash'.
+		 * @param int    $post_id  Post ID.
+		 * @param string $action   'unpublish' or 'trash'.
+		 * @param int    $actor_id User ID or 0 for cron.
 		 */
-		do_action( 'neonews_post_expired', $post_id, $action );
+		do_action( 'neonews_post_expired', $post_id, $action, $actor_id );
 	}
 }
