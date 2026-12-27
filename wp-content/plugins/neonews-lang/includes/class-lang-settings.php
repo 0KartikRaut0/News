@@ -102,13 +102,15 @@ class NeoNews_Lang_Settings {
 			$platform['logo_name_bold']         = isset( $_POST['nn_logo_name_bold'] ) ? 1 : 0;
 			$platform['logo_name_underline']    = isset( $_POST['nn_logo_name_underline'] ) ? 1 : 0;
 			$platform['logo_name_color']        = sanitize_hex_color( $_POST['nn_logo_name_color'] ?? '' ) ?: '';
+			$platform['logo_name_color_dark']   = sanitize_hex_color( $_POST['nn_logo_name_color_dark'] ?? '' ) ?: '';
 			$platform['logo_tagline_text']      = sanitize_text_field( wp_unslash( $_POST['nn_logo_tagline_text'] ?? '' ) );
 			$platform['logo_tagline_size']      = max( 8, min( 40, intval( $_POST['nn_logo_tagline_size'] ?? 12 ) ) );
 			$platform['logo_tagline_font']      = sanitize_text_field( wp_unslash( $_POST['nn_logo_tagline_font'] ?? 'inherit' ) );
 			$platform['logo_tagline_align']     = in_array( $_POST['nn_logo_tagline_align'] ?? '', array( 'left','center','right' ), true ) ? $_POST['nn_logo_tagline_align'] : 'left';
-			$platform['logo_tagline_bold']      = isset( $_POST['nn_logo_tagline_bold'] ) ? 1 : 0;
-			$platform['logo_tagline_underline'] = isset( $_POST['nn_logo_tagline_underline'] ) ? 1 : 0;
-			$platform['logo_tagline_color']     = sanitize_hex_color( $_POST['nn_logo_tagline_color'] ?? '' ) ?: '';
+			$platform['logo_tagline_bold']         = isset( $_POST['nn_logo_tagline_bold'] ) ? 1 : 0;
+			$platform['logo_tagline_underline']    = isset( $_POST['nn_logo_tagline_underline'] ) ? 1 : 0;
+			$platform['logo_tagline_color']        = sanitize_hex_color( $_POST['nn_logo_tagline_color'] ?? '' ) ?: '';
+			$platform['logo_tagline_color_dark']   = sanitize_hex_color( $_POST['nn_logo_tagline_color_dark'] ?? '' ) ?: '';
 			update_option( 'neonews_platform_settings', $platform );
 		}
 
@@ -208,13 +210,15 @@ JS;
 				$nn_logo_name_bold        = (bool)   $g( 'logo_name_bold',        1 );
 				$nn_logo_name_underline   = (bool)   $g( 'logo_name_underline',   0 );
 				$nn_logo_name_color       = (string) $g( 'logo_name_color',       '' );
+				$nn_logo_name_color_dark  = (string) $g( 'logo_name_color_dark',  '' );
 				$nn_logo_tagline_text     = (string) $g( 'logo_tagline_text',     '' );
 				$nn_logo_tagline_size     = (int)    $g( 'logo_tagline_size',     12 );
 				$nn_logo_tagline_font     = (string) $g( 'logo_tagline_font',     'inherit' );
 				$nn_logo_tagline_align    = (string) $g( 'logo_tagline_align',    'left' );
-				$nn_logo_tagline_bold     = (bool)   $g( 'logo_tagline_bold',     0 );
-				$nn_logo_tagline_underline= (bool)   $g( 'logo_tagline_underline',0 );
-				$nn_logo_tagline_color    = (string) $g( 'logo_tagline_color',    '' );
+				$nn_logo_tagline_bold          = (bool)   $g( 'logo_tagline_bold',          0 );
+				$nn_logo_tagline_underline     = (bool)   $g( 'logo_tagline_underline',     0 );
+				$nn_logo_tagline_color         = (string) $g( 'logo_tagline_color',         '' );
+				$nn_logo_tagline_color_dark    = (string) $g( 'logo_tagline_color_dark',    '' );
 				$nn_font_options = array(
 					'inherit'           => 'Theme default',
 					'serif'             => 'Serif',
@@ -279,9 +283,23 @@ JS;
 					<tr>
 						<th><?php esc_html_e( 'Color', 'neonews-lang' ); ?></th>
 						<td>
-							<input type="color" name="nn_logo_name_color" value="<?php echo esc_attr( $nn_logo_name_color ?: '#111111' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
-							<button type="button" class="button button-small nn-color-clear" data-target="nn_logo_name_color" style="margin-left:6px;"><?php esc_html_e( 'Reset to default', 'neonews-lang' ); ?></button>
-							<p class="description"><?php esc_html_e( 'Leave default to inherit the theme color.', 'neonews-lang' ); ?></p>
+							<div style="display:flex;gap:24px;flex-wrap:wrap;">
+								<div>
+									<label style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;">☀️ <?php esc_html_e( 'Light mode', 'neonews-lang' ); ?></label>
+									<div style="display:flex;align-items:center;gap:6px;">
+										<input type="color" name="nn_logo_name_color" value="<?php echo esc_attr( $nn_logo_name_color ?: '#111111' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
+										<button type="button" class="button button-small nn-color-clear" data-target="nn_logo_name_color" data-default="#111111"><?php esc_html_e( 'Reset', 'neonews-lang' ); ?></button>
+									</div>
+								</div>
+								<div>
+									<label style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;">🌙 <?php esc_html_e( 'Dark mode', 'neonews-lang' ); ?></label>
+									<div style="display:flex;align-items:center;gap:6px;">
+										<input type="color" name="nn_logo_name_color_dark" value="<?php echo esc_attr( $nn_logo_name_color_dark ?: '#ffffff' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
+										<button type="button" class="button button-small nn-color-clear" data-target="nn_logo_name_color_dark" data-default="#ffffff"><?php esc_html_e( 'Reset', 'neonews-lang' ); ?></button>
+									</div>
+								</div>
+							</div>
+							<p class="description" style="margin-top:6px;"><?php esc_html_e( 'Each color is applied only in the matching mode. Leave unchanged to inherit the theme color.', 'neonews-lang' ); ?></p>
 						</td>
 					</tr>
 				</table>
@@ -325,18 +343,31 @@ JS;
 					<tr>
 						<th><?php esc_html_e( 'Color', 'neonews-lang' ); ?></th>
 						<td>
-							<input type="color" name="nn_logo_tagline_color" value="<?php echo esc_attr( $nn_logo_tagline_color ?: '#777777' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
-							<button type="button" class="button button-small nn-color-clear" data-target="nn_logo_tagline_color" style="margin-left:6px;"><?php esc_html_e( 'Reset to default', 'neonews-lang' ); ?></button>
-							<p class="description"><?php esc_html_e( 'Leave default to inherit the theme color.', 'neonews-lang' ); ?></p>
+							<div style="display:flex;gap:24px;flex-wrap:wrap;">
+								<div>
+									<label style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;">☀️ <?php esc_html_e( 'Light mode', 'neonews-lang' ); ?></label>
+									<div style="display:flex;align-items:center;gap:6px;">
+										<input type="color" name="nn_logo_tagline_color" value="<?php echo esc_attr( $nn_logo_tagline_color ?: '#777777' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
+										<button type="button" class="button button-small nn-color-clear" data-target="nn_logo_tagline_color" data-default="#777777"><?php esc_html_e( 'Reset', 'neonews-lang' ); ?></button>
+									</div>
+								</div>
+								<div>
+									<label style="display:block;font-size:11px;font-weight:600;margin-bottom:4px;">🌙 <?php esc_html_e( 'Dark mode', 'neonews-lang' ); ?></label>
+									<div style="display:flex;align-items:center;gap:6px;">
+										<input type="color" name="nn_logo_tagline_color_dark" value="<?php echo esc_attr( $nn_logo_tagline_color_dark ?: '#aaaaaa' ); ?>" style="height:36px;width:60px;cursor:pointer;border:1px solid #ddd;border-radius:4px;" />
+										<button type="button" class="button button-small nn-color-clear" data-target="nn_logo_tagline_color_dark" data-default="#aaaaaa"><?php esc_html_e( 'Reset', 'neonews-lang' ); ?></button>
+									</div>
+								</div>
+							</div>
+							<p class="description" style="margin-top:6px;"><?php esc_html_e( 'Each color is applied only in the matching mode. Leave unchanged to inherit the theme color.', 'neonews-lang' ); ?></p>
 						</td>
 					</tr>
 				</table>
 				<script>
 				document.querySelectorAll('.nn-color-clear').forEach(function(btn){
 					btn.addEventListener('click', function(){
-						var target = btn.getAttribute('data-target');
-						var input = document.querySelector('[name="'+target+'"]');
-						if(input) input.value = target.includes('tagline') ? '#777777' : '#111111';
+						var input = document.querySelector('[name="'+btn.getAttribute('data-target')+'"]');
+						if (input) input.value = btn.getAttribute('data-default') || '#000000';
 					});
 				});
 				</script>

@@ -109,6 +109,7 @@ function neonews_get_default_settings() {
         'logo_name_bold'          => 1,
         'logo_name_underline'     => 0,
         'logo_name_color'         => '',
+        'logo_name_color_dark'    => '',
         'logo_tagline_text'       => '',
         'logo_tagline_size'       => 12,
         'logo_tagline_font'       => 'inherit',
@@ -116,6 +117,7 @@ function neonews_get_default_settings() {
         'logo_tagline_bold'       => 0,
         'logo_tagline_underline'  => 0,
         'logo_tagline_color'      => '',
+        'logo_tagline_color_dark' => '',
         'show_header_search'      => true,
         'show_header_auth'        => true,
         'show_theme_toggle'       => true,
@@ -646,13 +648,15 @@ function neonews_sanitize_settings( $input ) {
         $output['logo_name_bold']       = ! empty( $input['logo_name_bold'] ) ? 1 : 0;
         $output['logo_name_underline']  = ! empty( $input['logo_name_underline'] ) ? 1 : 0;
         $output['logo_name_color']      = sanitize_hex_color( $input['logo_name_color'] ?? $previous['logo_name_color'] ) ?: '';
+        $output['logo_name_color_dark'] = sanitize_hex_color( $input['logo_name_color_dark'] ?? $previous['logo_name_color_dark'] ) ?: '';
         $output['logo_tagline_text']    = sanitize_text_field( wp_unslash( $input['logo_tagline_text'] ?? $previous['logo_tagline_text'] ) );
         $output['logo_tagline_size']    = max( 8, min( 40, intval( $input['logo_tagline_size'] ?? $previous['logo_tagline_size'] ) ) );
         $output['logo_tagline_font']    = sanitize_text_field( wp_unslash( $input['logo_tagline_font'] ?? $previous['logo_tagline_font'] ) );
         $output['logo_tagline_align']   = sanitize_text_field( wp_unslash( $input['logo_tagline_align'] ?? $previous['logo_tagline_align'] ) );
         $output['logo_tagline_bold']    = ! empty( $input['logo_tagline_bold'] ) ? 1 : 0;
         $output['logo_tagline_underline']= ! empty( $input['logo_tagline_underline'] ) ? 1 : 0;
-        $output['logo_tagline_color']   = sanitize_hex_color( $input['logo_tagline_color'] ?? $previous['logo_tagline_color'] ) ?: '';
+        $output['logo_tagline_color']      = sanitize_hex_color( $input['logo_tagline_color'] ?? $previous['logo_tagline_color'] ) ?: '';
+        $output['logo_tagline_color_dark'] = sanitize_hex_color( $input['logo_tagline_color_dark'] ?? $previous['logo_tagline_color_dark'] ) ?: '';
         $output['search_placeholder_desktop'] = sanitize_text_field( wp_unslash( $input['search_placeholder_desktop'] ?? $previous['search_placeholder_desktop'] ) );
         $output['search_placeholder_mobile']  = sanitize_text_field( wp_unslash( $input['search_placeholder_mobile'] ?? $previous['search_placeholder_mobile'] ) );
         $output['fallback_nav_categories']    = sanitize_text_field( wp_unslash( $input['fallback_nav_categories'] ?? $previous['fallback_nav_categories'] ) );

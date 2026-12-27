@@ -104,25 +104,26 @@ if ( $nn_show_datetime_bar || $nn_show_weather_bar || $nn_show_social_bar ) :
             $nn_logo_name_size        = (int)    neonews_get_setting( 'logo_name_size',        24 );
             $nn_logo_name_font        = (string) neonews_get_setting( 'logo_name_font',        'inherit' );
             $nn_logo_name_align       = (string) neonews_get_setting( 'logo_name_align',       'left' );
-            $nn_logo_name_bold        = (bool)   neonews_get_setting( 'logo_name_bold',        1 );
-            $nn_logo_name_underline   = (bool)   neonews_get_setting( 'logo_name_underline',   0 );
-            $nn_logo_name_color       = (string) neonews_get_setting( 'logo_name_color',       '' );
-            $nn_logo_tagline_text     = (string) neonews_get_setting( 'logo_tagline_text',     '' );
-            $nn_logo_tagline_size     = (int)    neonews_get_setting( 'logo_tagline_size',     12 );
-            $nn_logo_tagline_font     = (string) neonews_get_setting( 'logo_tagline_font',     'inherit' );
-            $nn_logo_tagline_align    = (string) neonews_get_setting( 'logo_tagline_align',    'left' );
-            $nn_logo_tagline_bold     = (bool)   neonews_get_setting( 'logo_tagline_bold',     0 );
-            $nn_logo_tagline_underline= (bool)   neonews_get_setting( 'logo_tagline_underline',0 );
-            $nn_logo_tagline_color    = (string) neonews_get_setting( 'logo_tagline_color',    '' );
+            $nn_logo_name_bold           = (bool)   neonews_get_setting( 'logo_name_bold',           1 );
+            $nn_logo_name_underline      = (bool)   neonews_get_setting( 'logo_name_underline',      0 );
+            $nn_logo_name_color          = (string) neonews_get_setting( 'logo_name_color',          '' );
+            $nn_logo_name_color_dark     = (string) neonews_get_setting( 'logo_name_color_dark',     '' );
+            $nn_logo_tagline_text        = (string) neonews_get_setting( 'logo_tagline_text',        '' );
+            $nn_logo_tagline_size        = (int)    neonews_get_setting( 'logo_tagline_size',        12 );
+            $nn_logo_tagline_font        = (string) neonews_get_setting( 'logo_tagline_font',        'inherit' );
+            $nn_logo_tagline_align       = (string) neonews_get_setting( 'logo_tagline_align',       'left' );
+            $nn_logo_tagline_bold        = (bool)   neonews_get_setting( 'logo_tagline_bold',        0 );
+            $nn_logo_tagline_underline   = (bool)   neonews_get_setting( 'logo_tagline_underline',   0 );
+            $nn_logo_tagline_color       = (string) neonews_get_setting( 'logo_tagline_color',       '' );
+            $nn_logo_tagline_color_dark  = (string) neonews_get_setting( 'logo_tagline_color_dark',  '' );
 
-            // Build inline style strings.
+            // Build inline style strings (no color — color handled via CSS custom props below).
             $nn_name_style = implode( ';', array_filter( array(
                 'font-size:'    . $nn_logo_name_size . 'px',
                 'font-family:'  . $nn_logo_name_font,
                 'text-align:'   . $nn_logo_name_align,
-                $nn_logo_name_bold      ? 'font-weight:700'          : 'font-weight:400',
+                $nn_logo_name_bold      ? 'font-weight:700'           : 'font-weight:400',
                 $nn_logo_name_underline ? 'text-decoration:underline' : '',
-                $nn_logo_name_color     ? 'color:' . $nn_logo_name_color : '',
             ) ) );
             $nn_tagline_style = implode( ';', array_filter( array(
                 'font-size:'    . $nn_logo_tagline_size . 'px',
@@ -130,8 +131,32 @@ if ( $nn_show_datetime_bar || $nn_show_weather_bar || $nn_show_social_bar ) :
                 'text-align:'   . $nn_logo_tagline_align,
                 $nn_logo_tagline_bold      ? 'font-weight:700'           : 'font-weight:400',
                 $nn_logo_tagline_underline ? 'text-decoration:underline' : '',
-                $nn_logo_tagline_color     ? 'color:' . $nn_logo_tagline_color : '',
             ) ) );
+
+            // Output CSS custom properties for light/dark color so they respond to OS/theme dark mode.
+            $nn_logo_css = '';
+            if ( $nn_logo_name_color || $nn_logo_name_color_dark || $nn_logo_tagline_color || $nn_logo_tagline_color_dark ) :
+                $nn_lc  = $nn_logo_name_color      ?: 'var(--nn-heading-color,#111)';
+                $nn_lcd = $nn_logo_name_color_dark  ?: 'var(--nn-heading-color,#fff)';
+                $nn_tc  = $nn_logo_tagline_color    ?: 'var(--nn-text-secondary,#777)';
+                $nn_tcd = $nn_logo_tagline_color_dark ?: 'var(--nn-text-secondary,#aaa)';
+                $nn_logo_css = '<style id="nn-logo-colors">'
+                    . '.nn-logo-name{color:' . esc_attr( $nn_lc ) . '}'
+                    . '.nn-logo-tagline{color:' . esc_attr( $nn_tc ) . '}'
+                    . ( ( $nn_logo_name_color_dark || $nn_logo_tagline_color_dark )
+                        ? '@media(prefers-color-scheme:dark){'
+                          . '.nn-logo-name{color:' . esc_attr( $nn_lcd ) . '}'
+                          . '.nn-logo-tagline{color:' . esc_attr( $nn_tcd ) . '}'
+                          . '}'
+                        : '' )
+                    // Also respect WordPress / theme dark mode class on <html>.
+                    . ( ( $nn_logo_name_color_dark || $nn_logo_tagline_color_dark )
+                        ? '.dark-mode .nn-logo-name,.nn-dark-mode .nn-logo-name,[data-theme="dark"] .nn-logo-name{color:' . esc_attr( $nn_lcd ) . '}'
+                          . '.dark-mode .nn-logo-tagline,.nn-dark-mode .nn-logo-tagline,[data-theme="dark"] .nn-logo-tagline{color:' . esc_attr( $nn_tcd ) . '}'
+                        : '' )
+                    . '</style>';
+            endif;
+            echo $nn_logo_css; // phpcs:ignore
 
             $nn_has_text = ! empty( $nn_logo_name_text ) || ! empty( $nn_logo_tagline_text );
             ?>
