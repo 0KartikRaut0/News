@@ -80,7 +80,8 @@ class NeoNews_Expiry_Scheduler {
 			. ' | post_id=' . $post_id
 			. ' | META_DONE=' . ( $post_id ? get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, true ) : 'n/a' )
 			. ' | post_status=' . ( $post_id ? get_post_status( $post_id ) : 'n/a' )
-			. ' | db_check=' . (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name=%s AND post_type='post' LIMIT 1", $slug_tried ) )
+			. ' | db_check_exact=' . (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name=%s AND post_type='post' LIMIT 1", $slug_tried ) )
+			. ' | db_check_trashed=' . (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name=%s AND post_type='post' LIMIT 1", $slug_tried . '__trashed' ) )
 			. "\n",
 			FILE_APPEND
 		);
@@ -146,31 +147,34 @@ class NeoNews_Expiry_Scheduler {
 			return 0;
 		}
 
-		// Try exact match first.
-		$found = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT ID FROM {$wpdb->posts}
-				 WHERE post_name = %s
-				   AND post_type = 'post'
-				 LIMIT 1",
-				$name
-			)
+		// WordPress appends __trashed to post_name when trashing, and may sanitize
+		// the slug differently. Try four variations to cover all cases.
+		$candidates = array(
+			$name,                          // exact as-is
+			sanitize_title( $name ),        // sanitized
+			$name . '__trashed',            // trashed exact
+			sanitize_title( $name ) . '__trashed', // trashed sanitized
 		);
 
-		// Try sanitized version as fallback.
-		if ( ! $found ) {
+		foreach ( $candidates as $candidate ) {
+			if ( ! $candidate ) {
+				continue;
+			}
 			$found = (int) $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT ID FROM {$wpdb->posts}
 					 WHERE post_name = %s
 					   AND post_type = 'post'
 					 LIMIT 1",
-					sanitize_title( $name )
+					$candidate
 				)
 			);
+			if ( $found ) {
+				return $found;
+			}
 		}
 
-		return $found;
+		return 0;
 	}
 
 	/**
