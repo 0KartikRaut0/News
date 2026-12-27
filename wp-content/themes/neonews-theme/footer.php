@@ -128,5 +128,59 @@ if ( empty( $copyright ) && ! empty( $settings['footer_copyright'] ) ) {
 
 <?php wp_footer(); ?>
 
+<?php if ( ! is_admin() ) : ?>
+<!-- ═══════════════════════════════════════════════════
+     Google Translate — hidden widget
+     Buttons in the topbar call nnSwitchLang(code, gtCode)
+     ═══════════════════════════════════════════════════ -->
+<div id="google_translate_element" style="display:none;visibility:hidden;position:absolute;left:-9999px;"></div>
+<script>
+/* 1. Init Google Translate widget (hidden) */
+function googleTranslateElementInit() {
+	new google.translate.TranslateElement({
+		pageLanguage: 'en',
+		includedLanguages: 'hi,mr',
+		autoDisplay: false
+	}, 'google_translate_element');
+}
+
+/* 2. Switch language — called by EN/HI/MR buttons */
+function nnGTranslate(gtCode) {
+	var sel = document.querySelector('.goog-te-combo');
+	if (!sel) { setTimeout(function(){ nnGTranslate(gtCode); }, 350); return; }
+	sel.value = gtCode; // '' = English (reset), 'hi' = Hindi, 'mr' = Marathi
+	sel.dispatchEvent(new Event('change'));
+}
+
+/* 3. Button click handler — updates active state + triggers translation */
+function nnSwitchLang(langCode, gtCode) {
+	nnGTranslate(gtCode);
+	// Update active button highlight
+	document.querySelectorAll('.nn-lang-btn').forEach(function(b) {
+		b.classList.toggle('nn-lang-active', b.getAttribute('data-lang') === langCode);
+	});
+	// Save choice so next page auto-translates
+	try { localStorage.setItem('nn_gt_lang', langCode); localStorage.setItem('nn_gt_code', gtCode); } catch(e) {}
+}
+
+/* 4. On every page load — restore saved language automatically */
+document.addEventListener('DOMContentLoaded', function() {
+	var langCode = '', gtCode = '';
+	try { langCode = localStorage.getItem('nn_gt_lang') || 'en'; gtCode = localStorage.getItem('nn_gt_code') || ''; } catch(e) {}
+
+	// Highlight correct button immediately (no flicker)
+	document.querySelectorAll('.nn-lang-btn').forEach(function(b) {
+		b.classList.toggle('nn-lang-active', b.getAttribute('data-lang') === langCode);
+	});
+
+	// Apply translation after widget loads
+	if (langCode !== 'en' && gtCode) {
+		setTimeout(function(){ nnGTranslate(gtCode); }, 800);
+	}
+});
+</script>
+<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
+<?php endif; ?>
+
 </body>
 </html>

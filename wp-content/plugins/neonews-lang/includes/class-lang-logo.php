@@ -27,9 +27,25 @@ class NeoNews_Lang_Logo {
 	/*  Get the attachment ID for the current language                     */
 	/* ------------------------------------------------------------------ */
 
+	/**
+	 * Detect active language from Google Translate cookie (googtrans=/en/hi).
+	 */
+	public static function current_lang() {
+		if ( ! empty( $_COOKIE['googtrans'] ) ) {
+			$parts = explode( '/', trim( $_COOKIE['googtrans'], '/' ) );
+			if ( ! empty( $parts[1] ) ) {
+				$code = sanitize_key( $parts[1] );
+				if ( in_array( $code, array( 'hi', 'mr', 'en' ), true ) ) {
+					return $code;
+				}
+			}
+		}
+		return 'en';
+	}
+
 	public static function get_logo_id( $lang = null ) {
 		if ( null === $lang ) {
-			$lang = NeoNews_Lang_Switcher::current();
+			$lang = self::current_lang();
 		}
 		$id = (int) get_option( 'nn_lang_logo_' . $lang, 0 );
 		// Fall back to English if the language-specific logo isn't set.
