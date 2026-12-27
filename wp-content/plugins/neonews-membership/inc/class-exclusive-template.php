@@ -37,7 +37,10 @@ add_filter( 'template_include', function ( $template ) {
 
     $page_template = get_post_meta( get_the_ID(), '_wp_page_template', true );
 
-    if ( NEONEWS_EXCLUSIVE_TEMPLATE_KEY === $page_template ) {
+    // Match both the new plugin key AND the legacy theme key so old pages
+    // that haven't been migrated yet also load the plugin template correctly.
+    $keys = array( NEONEWS_EXCLUSIVE_TEMPLATE_KEY, NEONEWS_EXCLUSIVE_TEMPLATE_KEY_LEGACY );
+    if ( in_array( $page_template, $keys, true ) ) {
         $plugin_tpl = NEONEWS_MEMBERSHIP_DIR . 'templates/exclusive.php';
         if ( file_exists( $plugin_tpl ) ) {
             return $plugin_tpl;
