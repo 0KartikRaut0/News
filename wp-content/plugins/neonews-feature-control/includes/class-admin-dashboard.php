@@ -116,8 +116,14 @@ class NeoNews_FC_Admin_Dashboard {
 		$enabled  = 0;
 		$total    = 0;
 
+		// Collect unavailable plugin names for the notice banner.
+		$inactive_plugins = array();
 		foreach ( $features as $feature ) {
 			if ( ! NeoNews_FC_Feature_Registry::is_available( $feature ) ) {
+				$pname = NeoNews_FC_Feature_Registry::get_plugin_name( $feature );
+				if ( $pname && ! in_array( $pname, $inactive_plugins, true ) ) {
+					$inactive_plugins[] = $pname;
+				}
 				continue;
 			}
 			++$total;
@@ -149,6 +155,20 @@ class NeoNews_FC_Admin_Dashboard {
 					<a class="nn-fc-link" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View site', 'neonews-feature-control' ); ?> ↗</a>
 				</div>
 			</header>
+
+			<?php if ( ! empty( $inactive_plugins ) ) : ?>
+			<div class="nn-fc-inactive-notice">
+				<span class="nn-fc-inactive-icon">⚠️</span>
+				<div>
+					<strong><?php esc_html_e( 'Some features are unavailable — required plugins are deactivated:', 'neonews-feature-control' ); ?></strong>
+					<ul style="margin:4px 0 0;padding-left:18px;">
+						<?php foreach ( $inactive_plugins as $pname ) : ?>
+						<li><?php echo esc_html( $pname ); ?> — <a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>"><?php esc_html_e( 'Activate in Plugins →', 'neonews-feature-control' ); ?></a></li>
+						<?php endforeach; ?>
+					</ul>
+				</div>
+			</div>
+			<?php endif; ?>
 
 			<div class="nn-fc-global-actions">
 				<button type="button" class="nn-fc-global-btn nn-fc-global-on" data-bulk-all="on"><?php esc_html_e( 'Enable all features', 'neonews-feature-control' ); ?></button>
@@ -211,8 +231,12 @@ class NeoNews_FC_Admin_Dashboard {
 										data-enabled="<?php echo $on ? '1' : '0'; ?>">
 										<span class="nn-fc-switch-track"><span class="nn-fc-switch-thumb"></span></span>
 									</button>
-									<?php else : ?>
-										<span class="nn-fc-unavail"><?php esc_html_e( 'Plugin inactive', 'neonews-feature-control' ); ?></span>
+									<?php else :
+										$pname = NeoNews_FC_Feature_Registry::get_plugin_name( $feature );
+									?>
+										<span class="nn-fc-unavail" title="<?php echo $pname ? esc_attr( sprintf( __( '%s is deactivated', 'neonews-feature-control' ), $pname ) ) : ''; ?>">
+											🔌 <?php echo $pname ? esc_html( $pname ) . ' — ' : ''; ?><?php esc_html_e( 'Plugin inactive', 'neonews-feature-control' ); ?>
+										</span>
 									<?php endif; ?>
 								</div>
 								<h3 class="nn-fc-card-title"><?php echo esc_html( $feature['title'] ); ?></h3>

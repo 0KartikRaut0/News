@@ -103,6 +103,8 @@ class NeoNews_FC_Feature_Registry {
 				'description' => __( 'Sign in, sign up, and user menu in the header.', 'neonews-feature-control' ),
 				'source'      => 'platform',
 				'key'         => 'show_header_auth',
+				'requires'    => 'neonews_auth_enabled',
+				'plugin_name' => __( 'NeoNews Auth', 'neonews-feature-control' ),
 			),
 			array(
 				'id'          => 'theme_toggle',
@@ -356,6 +358,8 @@ class NeoNews_FC_Feature_Registry {
 				'description' => __( 'Allow visitors to create accounts (Sign up).', 'neonews-feature-control' ),
 				'source'      => 'platform',
 				'key'         => 'auth_allow_registration',
+				'requires'    => 'neonews_auth_enabled',
+				'plugin_name' => __( 'NeoNews Auth', 'neonews-feature-control' ),
 			),
 			array(
 				'id'          => 'captcha',
@@ -365,6 +369,8 @@ class NeoNews_FC_Feature_Registry {
 				'description' => __( 'Bot protection on login and registration.', 'neonews-feature-control' ),
 				'source'      => 'platform',
 				'key'         => 'captcha_enabled',
+				'requires'    => 'neonews_auth_enabled',
+				'plugin_name' => __( 'NeoNews Auth', 'neonews-feature-control' ),
 			),
 
 			// WhatsApp.
@@ -562,10 +568,19 @@ class NeoNews_FC_Feature_Registry {
 			return true;
 		}
 		$req = $feature['requires'];
-		if ( 'neonews_pwa' === $req ) {
-			return function_exists( 'neonews_pwa' );
+		// Function-based sentinel (e.g. neonews_auth_enabled, neonews_pwa).
+		if ( function_exists( $req ) ) {
+			return true;
 		}
+		// Class-based check.
 		return class_exists( $req );
+	}
+
+	/**
+	 * Returns the human-readable plugin name for an unavailable feature, or empty string.
+	 */
+	public static function get_plugin_name( array $feature ) {
+		return $feature['plugin_name'] ?? '';
 	}
 
 	/**

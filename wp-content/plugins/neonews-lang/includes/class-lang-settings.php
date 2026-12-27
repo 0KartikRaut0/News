@@ -36,6 +36,7 @@ class NeoNews_Lang_Settings {
 			'source'      => 'option',
 			'key'         => 'nn_lang_google_translate',
 			'default'     => true,
+			'plugin_name' => __( 'NeoNews Language & Logos', 'neonews' ),
 			'link'        => array(
 				'label' => __( 'Language & Logos settings', 'neonews' ),
 				'url'   => admin_url( 'admin.php?page=nn-lang-settings' ),
@@ -87,9 +88,6 @@ class NeoNews_Lang_Settings {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-
-		// Google Translate toggle.
-		update_option( 'nn_lang_google_translate', isset( $_POST['nn_lang_google_translate'] ) ? 1 : 0 );
 
 		// Logo display options — stored inside platform settings array.
 		if ( function_exists( 'neonews_get_setting' ) ) {
@@ -186,19 +184,6 @@ JS;
 				<?php wp_nonce_field( 'nn_lang_save' ); ?>
 				<input type="hidden" name="nn_lang_save" value="1">
 
-				<table class="form-table" style="margin-bottom:0;">
-					<tr>
-						<th style="width:200px;">🔄 <?php esc_html_e( 'Google Translate', 'neonews-lang' ); ?></th>
-						<td>
-							<label>
-								<input type="checkbox" name="nn_lang_google_translate" value="1" <?php checked( self::google_translate_enabled() ); ?> />
-								<?php esc_html_e( 'Enable Google Translate on the frontend', 'neonews-lang' ); ?>
-							</label>
-							<p class="description"><?php esc_html_e( 'When disabled, the EN / HI / MR switcher buttons are hidden and no translation loads. The site shows only in English.', 'neonews-lang' ); ?></p>
-						</td>
-					</tr>
-				</table>
-				<hr style="margin:16px 0;">
 
 				<?php
 				$g = function_exists( 'neonews_get_setting' ) ? 'neonews_get_setting' : function( $k, $d ) { return $d; };

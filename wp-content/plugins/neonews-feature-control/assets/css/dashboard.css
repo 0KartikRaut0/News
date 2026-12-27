@@ -359,6 +359,37 @@ body .nn-fc-wrap .nn-fc-badge {
 	font-weight: 700;
 	text-transform: uppercase;
 	color: #94a3b8;
+	line-height: 1.4;
+	max-width: 160px;
+	word-break: break-word;
+	text-transform: none;
+}
+
+/* Inactive plugins notice banner */
+.nn-fc-inactive-notice {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	background: #fff8e1;
+	border: 1px solid #f5c518;
+	border-radius: 10px;
+	padding: 14px 18px;
+	margin-bottom: 18px;
+	font-size: 13px;
+	line-height: 1.5;
+}
+.nn-fc-inactive-notice .nn-fc-inactive-icon {
+	font-size: 20px;
+	flex-shrink: 0;
+	line-height: 1;
+}
+.nn-fc-inactive-notice ul {
+	margin: 4px 0 0;
+	padding-left: 18px;
+}
+.nn-fc-inactive-notice a {
+	color: #b45309;
+	text-decoration: underline;
 }
 
 /* Switch */
