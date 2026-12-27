@@ -63,14 +63,24 @@ class NeoNews_Expiry_Scheduler {
 		}
 
 		// TEMP DEBUG — writes to wp-content/nn-expiry-debug.log
+		global $wpdb;
+		$raw_uri2   = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore
+		$path2      = strtok( (string) parse_url( $raw_uri2, PHP_URL_PATH ), '?' );
+		$segs2      = array_values( array_filter( explode( '/', $path2 ) ) );
+		$slug_tried = ! empty( $segs2 ) ? rawurldecode( end( $segs2 ) ) : '';
+		global $wp;
+		$qv_name    = $wp->query_vars['name'] ?? '';
 		file_put_contents(
 			WP_CONTENT_DIR . '/nn-expiry-debug.log',
-			date( 'Y-m-d H:i:s' ) . ' | URI=' . ( $_SERVER['REQUEST_URI'] ?? '' )
+			date( 'Y-m-d H:i:s' ) . ' | URI=' . $raw_uri2
 			. ' | is_404=' . ( is_404() ? '1' : '0' )
 			. ' | is_singular=' . ( is_singular( 'post' ) ? '1' : '0' )
+			. ' | qv_name=' . $qv_name
+			. ' | slug_tried=' . $slug_tried
 			. ' | post_id=' . $post_id
 			. ' | META_DONE=' . ( $post_id ? get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, true ) : 'n/a' )
 			. ' | post_status=' . ( $post_id ? get_post_status( $post_id ) : 'n/a' )
+			. ' | db_check=' . (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name=%s AND post_type='post' LIMIT 1", $slug_tried ) )
 			. "\n",
 			FILE_APPEND
 		);
@@ -112,19 +122,23 @@ class NeoNews_Expiry_Scheduler {
 	private static function find_post_id_from_uri() {
 		global $wpdb, $wp;
 
-		// 1. Use WP query var if available.
+		// 1. Use WP query var — most reliable, already decoded by WP.
 		$name = '';
 		if ( ! empty( $wp->query_vars['name'] ) ) {
 			$name = $wp->query_vars['name'];
 		}
 
-		// 2. Fall back: last non-empty path segment of REQUEST_URI.
+		// 2. Fall back: extract slug from REQUEST_URI path — do NOT sanitize_title,
+		//    just trim slashes so it matches the raw post_name in the DB.
 		if ( ! $name ) {
-			$raw_uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+			$raw_uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore
 			$path     = (string) parse_url( $raw_uri, PHP_URL_PATH );
+			// Remove query string trailing chars and trim slashes.
+			$path     = strtok( $path, '?' );
 			$segments = array_values( array_filter( explode( '/', $path ) ) );
 			if ( ! empty( $segments ) ) {
-				$name = sanitize_title( end( $segments ) );
+				// Use the raw segment — post_name is already URL-encoded/lowercased by WP on save.
+				$name = rawurldecode( end( $segments ) );
 			}
 		}
 
@@ -132,6 +146,7 @@ class NeoNews_Expiry_Scheduler {
 			return 0;
 		}
 
+		// Try exact match first.
 		$found = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT ID FROM {$wpdb->posts}
@@ -141,6 +156,19 @@ class NeoNews_Expiry_Scheduler {
 				$name
 			)
 		);
+
+		// Try sanitized version as fallback.
+		if ( ! $found ) {
+			$found = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT ID FROM {$wpdb->posts}
+					 WHERE post_name = %s
+					   AND post_type = 'post'
+					 LIMIT 1",
+					sanitize_title( $name )
+				)
+			);
+		}
 
 		return $found;
 	}
