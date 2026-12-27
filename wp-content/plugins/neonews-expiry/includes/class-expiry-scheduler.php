@@ -5,9 +5,7 @@
  * Strategy:
  *   • One recurring event (every 5 minutes) scans all posts whose
  *     _nn_expiry_date has passed but _nn_expired is not yet set.
- *   • Per-post single events are also scheduled as a belt-and-suspenders
- *     approach so the action fires close to the exact time even on a
- *     low-traffic site.
+ *   • Per-post single events are also scheduled for exact timing.
  *
  * @package NeoNews_Expiry
  */
@@ -18,33 +16,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class NeoNews_Expiry_Scheduler {
 
-	const CRON_HOOK    = 'nn_expiry_check';
-	const SINGLE_HOOK  = 'nn_expiry_single';
-	const CRON_RECUR   = 'nn_expiry_5min';
+	const CRON_HOOK   = 'nn_expiry_check';
+	const SINGLE_HOOK = 'nn_expiry_single';
+	const CRON_RECUR  = 'nn_expiry_5min';
 
 	public static function init() {
-		// Register the custom interval.
 		add_filter( 'cron_schedules', array( __CLASS__, 'add_schedule' ) );
-
-		// Hook the cron handlers.
 		add_action( self::CRON_HOOK,   array( __CLASS__, 'run_batch' ) );
 		add_action( self::SINGLE_HOOK, array( __CLASS__, 'run_single' ) );
 
-		// Intercept expired post URLs — must run early before WP decides 404.
-		// 'parse_request' fires after query vars are set but before the query runs,
-		// letting us look up the post by name/ID and serve our page instead of a 404.
+		// Intercept expired post URLs before WP decides 404.
+		// parse_request fires before the main query, so we catch draft/trash URLs too.
 		add_action( 'parse_request', array( __CLASS__, 'intercept_expired_request' ) );
 	}
 
+	/* ------------------------------------------------------------------ */
+	/*  Frontend interception                                              */
+	/* ------------------------------------------------------------------ */
+
 	/**
-	 * Intercept any request that maps to an expired post, regardless of its current
-	 * post_status (draft / trash both return 404 before template_redirect ever fires).
+	 * Intercept any URL that maps to an expired post, regardless of post_status.
+	 * draft/trash URLs return 404 before template_redirect ever fires, so we
+	 * must hook here instead.
 	 *
-	 * We detect the post by slug (post_name query var) or by p= (post ID), then check
-	 * the expiry meta and either redirect admins or render our custom expiry page.
+	 * @param WP $wp Current WP environment instance.
 	 */
 	public static function intercept_expired_request( $wp ) {
-		// Only on the frontend.
 		if ( is_admin() ) {
 			return;
 		}
@@ -54,37 +51,34 @@ class NeoNews_Expiry_Scheduler {
 			return;
 		}
 
-		// Only act on posts marked as expired by this plugin.
 		if ( ! get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, true ) ) {
 			return;
 		}
 
 		if ( current_user_can( 'edit_posts' ) ) {
-			// Admin / editor — redirect to the review screen.
 			wp_safe_redirect(
 				admin_url( 'admin.php?page=' . NeoNews_Expiry_Admin::PAGE_SLUG . '&nn_highlighted=' . $post_id )
 			);
 			exit;
 		}
 
-		// Public visitor — render our friendly expiry page.
 		self::render_expiry_page( $post_id );
 		exit;
 	}
 
 	/**
-	 * Try to resolve a post ID from the current WP request query vars.
-	 * Handles pretty permalinks (name), plain (?p=ID), and /?name= forms.
+	 * Resolve a post ID from query vars — covers pretty permalinks, ?p=ID,
+	 * and /category/slug patterns. Searches all post statuses.
 	 *
-	 * @param WP $wp WP instance passed to parse_request.
-	 * @return int Post ID, or 0 if not resolvable.
+	 * @param WP $wp WP instance.
+	 * @return int Post ID or 0.
 	 */
 	private static function resolve_post_id_from_request( $wp ) {
 		global $wpdb;
 
 		$qv = $wp->query_vars ?? array();
 
-		// Plain permalink: ?p=123
+		// Plain: ?p=123
 		if ( ! empty( $qv['p'] ) ) {
 			$post = get_post( (int) $qv['p'] );
 			if ( $post && 'post' === $post->post_type ) {
@@ -92,31 +86,17 @@ class NeoNews_Expiry_Scheduler {
 			}
 		}
 
-		// Pretty permalink: post_name slug.
+		// Pretty permalink slug.
 		$name = $qv['name'] ?? ( $qv['postname'] ?? '' );
 		if ( $name ) {
-			// Check any status — including draft/trash.
-			$post_id = $wpdb->get_var(
+			$found = $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT ID FROM {$wpdb->posts} WHERE post_name = %s AND post_type = 'post' LIMIT 1",
 					sanitize_title( $name )
 				)
 			);
-			if ( $post_id ) {
-				return (int) $post_id;
-			}
-		}
-
-		// Category + name style: /category/post-name
-		if ( ! empty( $qv['category_name'] ) && ! empty( $qv['name'] ) ) {
-			$post_id = $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT ID FROM {$wpdb->posts} WHERE post_name = %s AND post_type = 'post' LIMIT 1",
-					sanitize_title( $qv['name'] )
-				)
-			);
-			if ( $post_id ) {
-				return (int) $post_id;
+			if ( $found ) {
+				return (int) $found;
 			}
 		}
 
@@ -124,8 +104,7 @@ class NeoNews_Expiry_Scheduler {
 	}
 
 	/**
-	 * Render the "no longer available" page for a given post ID.
-	 * Outputs headers + full themed page and exits.
+	 * Render the "no longer available" expiry page and exit.
 	 *
 	 * @param int $post_id Post ID.
 	 */
@@ -143,18 +122,22 @@ class NeoNews_Expiry_Scheduler {
 				: get_the_author_meta( 'display_name', (int) $done_by_id );
 		}
 
-		// Build the natural-language sentence.
-		$b_by   = $removed_by  ? '<strong>' . esc_html( $removed_by )  . '</strong>' : '';
+		// Build natural-language sentence.
+		$b_by   = $removed_by  ? '<strong>' . esc_html( $removed_by ) . '</strong>' : '';
 		$b_site = '<strong>' . esc_html( $site_name ) . '</strong>';
 		$b_date = $removed_fmt ? '<strong>' . esc_html( $removed_fmt ) . '</strong>' : '';
 
 		if ( $b_by && $b_date ) {
+			/* translators: 1: remover name, 2: site name, 3: date */
 			$sentence = sprintf( __( 'This news was removed by %1$s from %2$s on %3$s.', 'neonews-expiry' ), $b_by, $b_site, $b_date );
 		} elseif ( $b_by ) {
+			/* translators: 1: remover name, 2: site name */
 			$sentence = sprintf( __( 'This news was removed by %1$s from %2$s.', 'neonews-expiry' ), $b_by, $b_site );
 		} elseif ( $b_date ) {
+			/* translators: 1: site name, 2: date */
 			$sentence = sprintf( __( 'This news was removed from %1$s on %2$s.', 'neonews-expiry' ), $b_site, $b_date );
 		} else {
+			/* translators: %s: site name */
 			$sentence = sprintf( __( 'This news was removed from %s.', 'neonews-expiry' ), $b_site );
 		}
 
@@ -162,6 +145,7 @@ class NeoNews_Expiry_Scheduler {
 		nocache_headers();
 
 		if ( function_exists( 'get_header' ) ) {
+
 			get_header();
 			?>
 			<div class="nn-container">
@@ -183,8 +167,69 @@ class NeoNews_Expiry_Scheduler {
 
 				</div>
 
+				<?php
+				// Suggest popular / recent posts so the visitor isn't left stranded.
+				$suggest = get_posts( array(
+					'post_type'      => 'post',
+					'post_status'    => 'publish',
+					'posts_per_page' => 4,
+					'meta_key'       => '_neonews_post_views',
+					'orderby'        => 'meta_value_num',
+					'order'          => 'DESC',
+					'no_found_rows'  => true,
+				) );
+				if ( empty( $suggest ) ) {
+					$suggest = get_posts( array(
+						'post_type'      => 'post',
+						'post_status'    => 'publish',
+						'posts_per_page' => 4,
+						'no_found_rows'  => true,
+					) );
+				}
+				if ( $suggest ) :
+				?>
+				<div class="nn-404-suggestions">
+					<h3 class="nn-section-title nn-text-center" style="margin-bottom:1.5rem;">
+						<?php esc_html_e( 'You might be interested in', 'neonews-expiry' ); ?>
+					</h3>
+					<div class="nn-post-grid">
+						<?php
+						foreach ( $suggest as $sp ) {
+							$GLOBALS['post'] = $sp; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+							setup_postdata( $sp );
+							get_template_part( 'template-parts/content', 'card' );
+						}
+						wp_reset_postdata();
+						?>
+					</div>
+				</div>
+				<?php endif; ?>
+
+			</div>
+			<?php
+			get_footer();
+
+		} else {
+
+			// Plain HTML fallback when theme functions are unavailable.
+			echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'
+				. esc_html( $site_name ) . ' — '
+				. esc_html__( 'No longer available', 'neonews-expiry' )
+				. '</title></head><body>';
+			echo '<div style="max-width:600px;margin:80px auto;text-align:center;font-family:sans-serif;">';
+			echo '<div style="font-size:3rem;">🗞️</div>';
+			echo '<h1>' . esc_html__( 'This news is no longer available', 'neonews-expiry' ) . '</h1>';
+			echo '<p>' . wp_kses( $sentence, array( 'strong' => array() ) ) . '</p>';
+			echo '<p><a href="' . esc_url( home_url( '/' ) ) . '">'
+				. esc_html__( '← Back to Homepage', 'neonews-expiry' )
+				. '</a></p>';
+			echo '</div></body></html>';
+
+		}
+	}
+
 	/* ------------------------------------------------------------------ */
-	/*  Activation / deactivation                                          */
+	/*  Activation / deactivation                                         */
 	/* ------------------------------------------------------------------ */
 
 	public static function register_cron() {
@@ -201,7 +246,7 @@ class NeoNews_Expiry_Scheduler {
 	}
 
 	/* ------------------------------------------------------------------ */
-	/*  Custom interval                                                     */
+	/*  Custom interval                                                    */
 	/* ------------------------------------------------------------------ */
 
 	public static function add_schedule( $schedules ) {
@@ -215,20 +260,17 @@ class NeoNews_Expiry_Scheduler {
 	}
 
 	/* ------------------------------------------------------------------ */
-	/*  Per-post schedule / unschedule                                     */
+	/*  Per-post schedule / unschedule                                    */
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Schedule (or reschedule) a single event for a specific post.
+	 * Schedule (or reschedule) a single cron event for a specific post.
 	 *
-	 * @param int $post_id  Post ID.
-	 * @param int $utc_ts   UTC Unix timestamp.
+	 * @param int $post_id Post ID.
+	 * @param int $utc_ts  UTC Unix timestamp.
 	 */
 	public static function schedule( $post_id, $utc_ts ) {
-		// Remove any existing single event for this post.
 		self::unschedule( $post_id );
-
-		// Only schedule if in the future.
 		if ( $utc_ts > time() ) {
 			wp_schedule_single_event( $utc_ts, self::SINGLE_HOOK, array( $post_id ) );
 		}
@@ -251,7 +293,7 @@ class NeoNews_Expiry_Scheduler {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Batch scan: finds all posts that have passed their expiry time.
+	 * Batch scan: expire all posts whose expiry date has passed.
 	 */
 	public static function run_batch() {
 		$posts = get_posts( array(
@@ -279,7 +321,7 @@ class NeoNews_Expiry_Scheduler {
 	}
 
 	/**
-	 * Single event handler for one post.
+	 * Single-event handler for one specific post.
 	 *
 	 * @param int $post_id Post ID.
 	 */
@@ -288,8 +330,6 @@ class NeoNews_Expiry_Scheduler {
 		if ( ! $post_id ) {
 			return;
 		}
-
-		// Guard: check the date is actually due (clock skew / rescheduling).
 		$ts = (int) get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DATE, true );
 		if ( $ts && $ts <= time() ) {
 			self::expire_post( $post_id );
@@ -306,7 +346,6 @@ class NeoNews_Expiry_Scheduler {
 	 * @param int $post_id Post ID.
 	 */
 	public static function expire_post( $post_id ) {
-		// Already handled.
 		if ( get_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, true ) ) {
 			return;
 		}
@@ -316,20 +355,16 @@ class NeoNews_Expiry_Scheduler {
 		if ( 'trash' === $action ) {
 			wp_trash_post( $post_id );
 		} else {
-			// Unpublish → draft (keeps it invisible to public, visible to admin).
 			wp_update_post( array(
 				'ID'          => $post_id,
 				'post_status' => 'draft',
 			) );
 		}
 
-		// Mark done so we don't reprocess.
-		// actor: 0 = cron / automatic, otherwise the logged-in user ID.
 		$actor_id = is_user_logged_in() ? get_current_user_id() : 0;
 		update_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE, '1' );
 		update_post_meta( $post_id, NeoNews_Expiry_Meta::META_DONE_BY, $actor_id );
 
-		// Write to the expiry log.
 		NeoNews_Expiry_Log::write( $post_id, $action, $actor_id );
 
 		/**
