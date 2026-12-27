@@ -259,8 +259,39 @@ ul, ol {
 }
 
 .nn-logo img {
-    max-height: 50px;
+    max-height: 80px;  /* raised from 50px — overridden per-site via inline style from settings */
     width: auto;
+    display: block;
+}
+
+.nn-logo-tagline {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--nn-text-secondary, #888);
+    line-height: 1.2;
+    max-width: 180px;
+    white-space: normal;
+}
+
+.nn-logo-img-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.nn-logo-img-wrap .nn-logo-tagline {
+    color: var(--nn-text-secondary, #777);
+}
+
+.nn-logo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
 }
 
 .nn-logo-text {

@@ -98,16 +98,38 @@ if ( $nn_show_datetime_bar || $nn_show_weather_bar || $nn_show_social_bar ) :
 
         <div class="nn-header-top">
 
+            <?php
+            $nn_logo_height  = (int) neonews_get_setting( 'logo_height', 60 );
+            $nn_logo_tagline = neonews_get_setting( 'logo_tagline', '' );
+            ?>
             <div class="nn-logo nn-logo-pulse">
 
                 <?php if ( has_custom_logo() ) : ?>
-                    <?php the_custom_logo(); ?>
+                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nn-logo-img-wrap" rel="home" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;">
+                    <?php
+                    // Output logo with dynamic height override.
+                    $nn_custom_logo_id  = get_theme_mod( 'custom_logo' );
+                    $nn_logo_img        = wp_get_attachment_image( $nn_custom_logo_id, 'full', false, array(
+                        'style'   => 'height:' . $nn_logo_height . 'px;width:auto;display:block;',
+                        'loading' => 'eager',
+                        'alt'     => get_bloginfo( 'name' ),
+                    ) );
+                    echo $nn_logo_img; // phpcs:ignore
+                    ?>
+                    <?php if ( ! empty( $nn_logo_tagline ) ) : ?>
+                    <span class="nn-logo-tagline"><?php echo esc_html( $nn_logo_tagline ); ?></span>
+                    <?php endif; ?>
+                </a>
                 <?php else : ?>
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nn-logo-link" rel="home">
 
                     <span class="nn-logo-mark" aria-hidden="true"><?php echo esc_html( neonews_get_setting( 'logo_mark', '✦' ) ); ?></span>
 
                     <span class="nn-logo-text"><?php bloginfo( 'name' ); ?></span>
+
+                    <?php if ( ! empty( $nn_logo_tagline ) ) : ?>
+                    <span class="nn-logo-tagline"><?php echo esc_html( $nn_logo_tagline ); ?></span>
+                    <?php endif; ?>
 
                 </a>
                 <?php endif; ?>

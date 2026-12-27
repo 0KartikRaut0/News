@@ -16,9 +16,41 @@ class NeoNews_Lang_Settings {
 	public static function init() {
 		add_action( 'admin_menu',            array( __CLASS__, 'register_menu' ) );
 		add_action( 'admin_init',            array( __CLASS__, 'handle_save' ) );
+		add_action( 'admin_init',            array( __CLASS__, 'register_core_features_section' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_media' ) );
 		add_filter( 'bloginfo',              array( __CLASS__, 'filter_bloginfo' ), 10, 2 );
 		add_filter( 'option_blogname',       array( __CLASS__, 'filter_blogname' ) );
+		add_filter( 'neonews_feature_control_registry', array( __CLASS__, 'register_fc_feature' ) );
+	}
+
+	/**
+	 * Register Google Translate toggle in Feature Control dashboard.
+	 */
+	public static function register_fc_feature( $features ) {
+		$features[] = array(
+			'id'          => 'google_translate',
+			'group'       => 'language',
+			'icon'        => '🌐',
+			'title'       => __( 'Google Translate', 'neonews' ),
+			'description' => __( 'EN / हिन्दी / मराठी switcher and translation on the frontend.', 'neonews' ),
+			'source'      => 'option',
+			'key'         => 'nn_lang_google_translate',
+			'default'     => true,
+			'link'        => array(
+				'label' => __( 'Language & Logos settings', 'neonews' ),
+				'url'   => admin_url( 'admin.php?page=nn-lang-settings' ),
+			),
+		);
+		return $features;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/*  Google Translate toggle on Core Features page (no-op stub kept    */
+	/*  so the hook registration in init() doesn't fatal if called early) */
+	/* ------------------------------------------------------------------ */
+
+	public static function register_core_features_section() {
+		// Intentionally empty — toggle is now in Feature Control dashboard.
 	}
 
 	public static function google_translate_enabled() {
@@ -58,6 +90,14 @@ class NeoNews_Lang_Settings {
 
 		// Google Translate toggle.
 		update_option( 'nn_lang_google_translate', isset( $_POST['nn_lang_google_translate'] ) ? 1 : 0 );
+
+		// Logo height & tagline — stored inside platform settings array.
+		if ( function_exists( 'neonews_get_setting' ) ) {
+			$platform                  = get_option( 'neonews_platform_settings', array() );
+			$platform['logo_height']   = max( 30, min( 150, intval( $_POST['nn_logo_height'] ?? 60 ) ) );
+			$platform['logo_tagline']  = sanitize_text_field( wp_unslash( $_POST['nn_logo_tagline'] ?? '' ) );
+			update_option( 'neonews_platform_settings', $platform );
+		}
 
 		$langs = array_keys( NeoNews_Lang_Switcher::languages() );
 		foreach ( $langs as $code ) {
@@ -140,6 +180,28 @@ JS;
 								<?php esc_html_e( 'Enable Google Translate on the frontend', 'neonews-lang' ); ?>
 							</label>
 							<p class="description"><?php esc_html_e( 'When disabled, the EN / HI / MR switcher buttons are hidden and no translation loads. The site shows only in English.', 'neonews-lang' ); ?></p>
+						</td>
+					</tr>
+				</table>
+				<hr style="margin:16px 0;">
+
+				<?php
+				$nn_logo_height  = function_exists( 'neonews_get_setting' ) ? (int) neonews_get_setting( 'logo_height', 60 ) : 60;
+				$nn_logo_tagline = function_exists( 'neonews_get_setting' ) ? neonews_get_setting( 'logo_tagline', '' ) : '';
+				?>
+				<table class="form-table" style="margin-bottom:0;">
+					<tr>
+						<th style="width:200px;">📐 <?php esc_html_e( 'Logo height (px)', 'neonews-lang' ); ?></th>
+						<td>
+							<input type="number" name="nn_logo_height" value="<?php echo esc_attr( $nn_logo_height ); ?>" min="30" max="150" class="small-text" /> px
+							<p class="description"><?php esc_html_e( 'Controls how tall the logo image appears in the header. Default: 60px. Applies to all language logos.', 'neonews-lang' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th>✏️ <?php esc_html_e( 'Logo tagline text', 'neonews-lang' ); ?></th>
+						<td>
+							<input type="text" name="nn_logo_tagline" value="<?php echo esc_attr( $nn_logo_tagline ); ?>" class="regular-text" placeholder="<?php esc_attr_e( "e.g. Your City's Trusted News Source", 'neonews-lang' ); ?>" />
+							<p class="description"><?php esc_html_e( 'Displays beside the logo in the header. Leave blank to hide. Useful when your logo image has no text or tagline.', 'neonews-lang' ); ?></p>
 						</td>
 					</tr>
 				</table>

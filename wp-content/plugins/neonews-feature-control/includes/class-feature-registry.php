@@ -64,6 +64,10 @@ class NeoNews_FC_Feature_Registry {
 				'label' => __( 'PWA & install', 'neonews-feature-control' ),
 				'icon'  => '📲',
 			),
+			'language'    => array(
+				'label' => __( 'Language', 'neonews-feature-control' ),
+				'icon'  => '🌐',
+			),
 		);
 	}
 

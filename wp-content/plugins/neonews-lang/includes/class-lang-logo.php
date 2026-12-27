@@ -77,15 +77,15 @@ class NeoNews_Lang_Logo {
 			return $html;
 		}
 
-		$alt = get_bloginfo( 'name' );
+		$alt    = get_bloginfo( 'name' );
+		$height = function_exists( 'neonews_get_setting' ) ? (int) neonews_get_setting( 'logo_height', 60 ) : 60;
+		$style  = 'height:' . $height . 'px;width:auto;display:block;';
 
 		return sprintf(
-			'<a href="%s" class="custom-logo-link nn-lang-logo-link" rel="home" itemprop="url">'
-			. '<img src="%s" alt="%s" class="custom-logo nn-lang-logo" itemprop="logo" />'
-			. '</a>',
-			esc_url( home_url( '/' ) ),
+			'<img src="%s" alt="%s" class="custom-logo nn-lang-logo" itemprop="logo" style="%s" />',
 			esc_url( $logo_url ),
-			esc_attr( $alt )
+			esc_attr( $alt ),
+			esc_attr( $style )
 		);
 	}
 

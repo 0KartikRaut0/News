@@ -101,6 +101,8 @@ function neonews_get_default_settings() {
         'breaking_label_tag'      => __( 'Breaking', 'neonews' ),
         'breaking_count'          => 5,
         'logo_mark'               => '✦',
+        'logo_tagline'            => '',
+        'logo_height'             => 60,
         'show_header_search'      => true,
         'show_header_auth'        => true,
         'show_theme_toggle'       => true,
@@ -623,6 +625,8 @@ function neonews_sanitize_settings( $input ) {
         $output['breaking_label_live']  = sanitize_text_field( wp_unslash( $input['breaking_label_live'] ?? $previous['breaking_label_live'] ) );
         $output['breaking_label_tag']   = sanitize_text_field( wp_unslash( $input['breaking_label_tag'] ?? $previous['breaking_label_tag'] ) );
         $output['logo_mark']            = sanitize_text_field( wp_unslash( $input['logo_mark'] ?? $previous['logo_mark'] ) );
+        $output['logo_tagline']         = sanitize_text_field( wp_unslash( $input['logo_tagline'] ?? $previous['logo_tagline'] ) );
+        $output['logo_height']          = max( 30, min( 150, intval( $input['logo_height'] ?? $previous['logo_height'] ) ) );
         $output['search_placeholder_desktop'] = sanitize_text_field( wp_unslash( $input['search_placeholder_desktop'] ?? $previous['search_placeholder_desktop'] ) );
         $output['search_placeholder_mobile']  = sanitize_text_field( wp_unslash( $input['search_placeholder_mobile'] ?? $previous['search_placeholder_mobile'] ) );
         $output['fallback_nav_categories']    = sanitize_text_field( wp_unslash( $input['fallback_nav_categories'] ?? $previous['fallback_nav_categories'] ) );

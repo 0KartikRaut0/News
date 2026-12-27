@@ -831,36 +831,6 @@ function neonews_admin_tab_sidebar( $settings ) {
  */
 function neonews_admin_tab_features( $settings ) {
     ?>
-    <?php if ( class_exists( 'NeoNews_Lang_Settings' ) ) :
-        // Handle save for Google Translate toggle from this page
-        if ( isset( $_POST['nn_gt_save'] ) && check_admin_referer( 'nn_gt_toggle' ) ) {
-            update_option( 'nn_lang_google_translate', isset( $_POST['nn_lang_google_translate'] ) ? 1 : 0 );
-            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Language settings saved.', 'neonews' ) . '</p></div>';
-        }
-    ?>
-    <h2><?php esc_html_e( 'Language & Translation', 'neonews' ); ?></h2>
-    <form method="post" style="margin-bottom:24px;">
-        <?php wp_nonce_field( 'nn_gt_toggle' ); ?>
-        <table class="form-table">
-            <tr>
-                <th><?php esc_html_e( 'Google Translate', 'neonews' ); ?></th>
-                <td>
-                    <label>
-                        <input type="checkbox" name="nn_lang_google_translate" value="1" <?php checked( NeoNews_Lang_Settings::google_translate_enabled() ); ?> />
-                        <?php esc_html_e( 'Enable Google Translate on the frontend (EN / हिन्दी / मराठी switcher)', 'neonews' ); ?>
-                    </label>
-                    <p class="description">
-                        <?php esc_html_e( 'When disabled, the language switcher buttons are hidden and no translation loads. Full settings in', 'neonews' ); ?>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=nn-lang-settings' ) ); ?>"><?php esc_html_e( 'Language & Logos', 'neonews' ); ?></a>.
-                    </p>
-                </td>
-            </tr>
-        </table>
-        <input type="hidden" name="nn_gt_save" value="1" />
-        <?php submit_button( __( 'Save Language Setting', 'neonews' ), 'secondary' ); ?>
-    </form>
-    <?php endif; ?>
-
     <h2><?php esc_html_e( 'Post & engagement features', 'neonews' ); ?></h2>
     <table class="form-table">
         <tr>

@@ -35,6 +35,9 @@ class NeoNews_FC_Feature_Store {
 		}
 
 		switch ( $source ) {
+			case 'option':
+				return (bool) get_option( $feature['key'], $feature['default'] ?? true );
+
 			case 'platform':
 				return self::platform_get( $feature['key'] );
 
@@ -83,6 +86,10 @@ class NeoNews_FC_Feature_Store {
 		$source = $feature['source'] ?? 'platform';
 
 		switch ( $source ) {
+			case 'option':
+				update_option( $feature['key'], $enabled ? 1 : 0, false );
+				break;
+
 			case 'platform':
 				self::platform_set( $feature['key'], $enabled );
 				self::after_platform_set( $feature['key'], $enabled );
