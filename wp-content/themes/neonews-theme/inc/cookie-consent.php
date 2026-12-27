@@ -2,6 +2,12 @@
 /**
  * Cookie consent banner — full GDPR-style gating.
  *
+ * NOTE: Every function is wrapped in function_exists() so the neonews-privacy
+ * plugin (which loads after the theme) can declare the same functions without
+ * fatal redeclaration errors. WordPress loads theme functions.php before plugins,
+ * so a simple early-return guard does NOT work — the guard runs before the plugin
+ * has had a chance to define neonews_privacy_enabled().
+ *
  * @package NeoNews
  */
 
@@ -9,24 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/**
- * When the NeoNews Privacy plugin is active it owns all consent functionality.
- * This file becomes a lightweight fallback that:
- *  - delegates neonews_cookie_allows() to an open-gate (true) so ads/tracking
- *    work without errors when the plugin is deactivated.
- *  - skips registering any hooks so there are no duplicates.
- */
-if ( function_exists( 'neonews_privacy_enabled' ) ) {
-    // Plugin is active — only define the global wrappers if somehow they were
-    // not already defined (they always will be, but be safe).
-    if ( ! function_exists( 'neonews_cookie_allows' ) ) {
-        function neonews_cookie_allows( $category ) {
-            return true; // open gate — plugin handles the real logic
-        }
-    }
-    return; // stop processing the rest of this file
-}
+// -------------------------------------------------------------------------
+// Core helpers
+// -------------------------------------------------------------------------
 
+if ( ! function_exists( 'neonews_cookie_banner_enabled' ) ) :
 /**
  * Is cookie banner enabled?
  *
@@ -36,7 +29,9 @@ function neonews_cookie_banner_enabled() {
     $settings = neonews_get_settings();
     return ! empty( $settings['cookie_banner_enabled'] );
 }
+endif;
 
+if ( ! function_exists( 'neonews_get_cookie_consent_level' ) ) :
 /**
  * Current consent level: all, essential, or empty if not chosen.
  *
@@ -63,7 +58,9 @@ function neonews_get_cookie_consent_level() {
 
     return '';
 }
+endif;
 
+if ( ! function_exists( 'neonews_has_cookie_consent' ) ) :
 /**
  * Has user given any consent?
  *
@@ -73,7 +70,9 @@ function neonews_has_cookie_consent() {
     $level = neonews_get_cookie_consent_level();
     return in_array( $level, array( 'all', 'essential' ), true );
 }
+endif;
 
+if ( ! function_exists( 'neonews_cookie_allows' ) ) :
 /**
  * May a non-essential category run?
  *
@@ -115,7 +114,9 @@ function neonews_cookie_allows( $category ) {
 
     return false;
 }
+endif;
 
+if ( ! function_exists( 'neonews_should_show_marketing_content' ) ) :
 /**
  * Should marketing ad zones render?
  *
@@ -124,7 +125,9 @@ function neonews_cookie_allows( $category ) {
 function neonews_should_show_marketing_content() {
     return neonews_cookie_allows( 'marketing' );
 }
+endif;
 
+if ( ! function_exists( 'neonews_get_consent_js_config' ) ) :
 /**
  * Consent data for JavaScript.
  *
@@ -134,18 +137,24 @@ function neonews_get_consent_js_config() {
     $settings = neonews_get_settings();
 
     $config = array(
-        'bannerEnabled'   => neonews_cookie_banner_enabled(),
-        'level'           => neonews_get_cookie_consent_level(),
-        'analyticsEnabled'=> ! empty( $settings['analytics_enabled'] ) && ! empty( $settings['google_analytics_id'] ),
-        'gaId'            => ! empty( $settings['google_analytics_id'] ) ? sanitize_text_field( $settings['google_analytics_id'] ) : '',
-        'gateAds'         => ! empty( $settings['cookie_gate_ads'] ),
-        'gateStatistics'  => ! empty( $settings['cookie_gate_statistics'] ),
-        'hasCustomScript' => ! empty( $settings['cookie_custom_script'] ),
+        'bannerEnabled'    => neonews_cookie_banner_enabled(),
+        'level'            => neonews_get_cookie_consent_level(),
+        'analyticsEnabled' => ! empty( $settings['analytics_enabled'] ) && ! empty( $settings['google_analytics_id'] ),
+        'gaId'             => ! empty( $settings['google_analytics_id'] ) ? sanitize_text_field( $settings['google_analytics_id'] ) : '',
+        'gateAds'          => ! empty( $settings['cookie_gate_ads'] ),
+        'gateStatistics'   => ! empty( $settings['cookie_gate_statistics'] ),
+        'hasCustomScript'  => ! empty( $settings['cookie_custom_script'] ),
     );
 
     return apply_filters( 'neonews_consent_js_config', $config );
 }
+endif;
 
+// -------------------------------------------------------------------------
+// Body classes — only hook if the function wasn't already hooked by plugin
+// -------------------------------------------------------------------------
+
+if ( ! function_exists( 'neonews_cookie_consent_body_classes' ) ) :
 /**
  * Body classes for consent state.
  *
@@ -175,7 +184,13 @@ function neonews_cookie_consent_body_classes( $classes ) {
     return $classes;
 }
 add_filter( 'body_class', 'neonews_cookie_consent_body_classes', 20 );
+endif;
 
+// -------------------------------------------------------------------------
+// Cookie banner render
+// -------------------------------------------------------------------------
+
+if ( ! function_exists( 'neonews_render_cookie_banner' ) ) :
 /**
  * Render cookie banner.
  */
@@ -206,7 +221,13 @@ function neonews_render_cookie_banner() {
     <?php
 }
 add_action( 'wp_footer', 'neonews_render_cookie_banner', 15 );
+endif;
 
+// -------------------------------------------------------------------------
+// Google Consent Mode v2
+// -------------------------------------------------------------------------
+
+if ( ! function_exists( 'neonews_output_consent_mode_defaults' ) ) :
 /**
  * Output Google Consent Mode v2 default state (must run before GA/AdSense).
  * Required since March 2024 for GA4 + AdSense in EEA/UK.
@@ -218,15 +239,15 @@ function neonews_output_consent_mode_defaults() {
 
     $settings = neonews_get_settings();
     $has_ga   = ! empty( $settings['analytics_enabled'] ) && ! empty( $settings['google_analytics_id'] );
-    $has_ads  = neonews_adsense_is_active();
+    $has_ads  = function_exists( 'neonews_adsense_is_active' ) && neonews_adsense_is_active();
 
     if ( ! $has_ga && ! $has_ads ) {
         return;
     }
 
-    $level          = neonews_get_cookie_consent_level();
-    $analytics_val  = ( 'all' === $level ) ? 'granted' : 'denied';
-    $marketing_val  = ( 'all' === $level && neonews_cookie_allows( 'marketing' ) ) ? 'granted' : 'denied';
+    $level         = neonews_get_cookie_consent_level();
+    $analytics_val = ( 'all' === $level ) ? 'granted' : 'denied';
+    $marketing_val = ( 'all' === $level && neonews_cookie_allows( 'marketing' ) ) ? 'granted' : 'denied';
     ?>
     <script>
     window.dataLayer = window.dataLayer || [];
@@ -244,7 +265,13 @@ function neonews_output_consent_mode_defaults() {
     <?php
 }
 add_action( 'wp_head', 'neonews_output_consent_mode_defaults', 1 );
+endif;
 
+// -------------------------------------------------------------------------
+// Analytics scripts
+// -------------------------------------------------------------------------
+
+if ( ! function_exists( 'neonews_output_analytics_scripts' ) ) :
 /**
  * Output Google Analytics when consent allows.
  */
@@ -274,7 +301,9 @@ function neonews_output_analytics_scripts() {
     neonews_output_custom_consent_scripts();
 }
 add_action( 'wp_head', 'neonews_output_analytics_scripts', 99 );
+endif;
 
+if ( ! function_exists( 'neonews_output_custom_consent_scripts' ) ) :
 /**
  * Optional third-party scripts (admin paste) — only after full consent.
  */
@@ -291,7 +320,13 @@ function neonews_output_custom_consent_scripts() {
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted admin-only field.
     echo "\n" . $settings['cookie_custom_script'] . "\n";
 }
+endif;
 
+// -------------------------------------------------------------------------
+// View tracking gate
+// -------------------------------------------------------------------------
+
+if ( ! function_exists( 'neonews_filter_allow_view_tracking' ) ) :
 /**
  * Gate view tracking in NeoNews Core.
  *
@@ -302,7 +337,13 @@ function neonews_filter_allow_view_tracking( $allow ) {
     return $allow && neonews_cookie_allows( 'statistics' );
 }
 add_filter( 'neonews_allow_view_tracking', 'neonews_filter_allow_view_tracking' );
+endif;
 
+// -------------------------------------------------------------------------
+// AJAX save consent
+// -------------------------------------------------------------------------
+
+if ( ! function_exists( 'neonews_ajax_cookie_consent' ) ) :
 /**
  * AJAX save consent.
  */
@@ -328,3 +369,4 @@ function neonews_ajax_cookie_consent() {
 }
 add_action( 'wp_ajax_neonews_cookie_consent', 'neonews_ajax_cookie_consent' );
 add_action( 'wp_ajax_nopriv_neonews_cookie_consent', 'neonews_ajax_cookie_consent' );
+endif;
