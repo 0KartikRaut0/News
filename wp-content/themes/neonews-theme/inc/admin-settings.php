@@ -101,8 +101,9 @@ function neonews_get_default_settings() {
         'breaking_label_tag'      => __( 'Breaking', 'neonews' ),
         'breaking_count'          => 5,
         'logo_mark'               => '✦',
-        'show_header_search'      => true,
+        'show_header_search'       => true,
         'show_header_auth'        => true,
+        'show_header_profile_icon' => true,
         'show_theme_toggle'       => true,
         'search_placeholder_desktop' => __( 'Search stories, topics, authors…', 'neonews' ),
         'search_placeholder_mobile'  => __( 'Search stories…', 'neonews' ),
@@ -617,9 +618,10 @@ function neonews_sanitize_settings( $input ) {
 
     if ( 'header' === $active ) {
         $output['show_breaking_news']   = ! empty( $input['show_breaking_news'] );
-        $output['show_header_search']   = ! empty( $input['show_header_search'] );
-        $output['show_header_auth']     = ! empty( $input['show_header_auth'] );
-        $output['show_theme_toggle']    = ! empty( $input['show_theme_toggle'] );
+        $output['show_header_search']        = ! empty( $input['show_header_search'] );
+        $output['show_header_auth']          = ! empty( $input['show_header_auth'] );
+        $output['show_header_profile_icon']  = ! empty( $input['show_header_profile_icon'] );
+        $output['show_theme_toggle']         = ! empty( $input['show_theme_toggle'] );
         $output['breaking_label_live']  = sanitize_text_field( wp_unslash( $input['breaking_label_live'] ?? $previous['breaking_label_live'] ) );
         $output['breaking_label_tag']   = sanitize_text_field( wp_unslash( $input['breaking_label_tag'] ?? $previous['breaking_label_tag'] ) );
         $output['logo_mark']            = sanitize_text_field( wp_unslash( $input['logo_mark'] ?? $previous['logo_mark'] ) );

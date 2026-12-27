@@ -610,6 +610,10 @@ function neonews_admin_tab_header( $settings ) {
             <td><label><input type="checkbox" name="neonews_platform_settings[show_header_auth]" value="1" <?php checked( ! empty( $settings['show_header_auth'] ) ); ?> /> <?php esc_html_e( 'Show user menu and login', 'neonews' ); ?></label></td>
         </tr>
         <tr>
+            <th><?php esc_html_e( 'Profile icon (avatar)', 'neonews' ); ?></th>
+            <td><label><input type="checkbox" name="neonews_platform_settings[show_header_profile_icon]" value="1" <?php checked( ! empty( $settings['show_header_profile_icon'] ) ); ?> /> <?php esc_html_e( 'Show user avatar / profile icon in the header', 'neonews' ); ?></label><p class="description"><?php esc_html_e( 'Only applies when "Accounts & login" is enabled and a user is logged in.', 'neonews' ); ?></p></td>
+        </tr>
+        <tr>
             <th><?php esc_html_e( 'Fallback menu categories', 'neonews' ); ?></th>
             <td>
                 <input type="text" name="neonews_platform_settings[fallback_nav_categories]" value="<?php echo esc_attr( $settings['fallback_nav_categories'] ); ?>" class="large-text" />
