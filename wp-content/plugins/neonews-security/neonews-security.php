@@ -60,6 +60,7 @@ final class NeoNews_Security {
         require_once NEONEWS_SECURITY_DIR . 'inc/class-security-scanner.php';
         require_once NEONEWS_SECURITY_DIR . 'inc/class-threat-analyzer.php';
         require_once NEONEWS_SECURITY_DIR . 'inc/class-auto-fix.php';
+        require_once NEONEWS_SECURITY_DIR . 'inc/class-code-fixer.php';
         require_once NEONEWS_SECURITY_DIR . 'inc/class-hardening.php';
         require_once NEONEWS_SECURITY_DIR . 'inc/class-login-guard.php';
         require_once NEONEWS_SECURITY_DIR . 'inc/class-encrypted-options.php';

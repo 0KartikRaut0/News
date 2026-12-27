@@ -77,6 +77,7 @@ class NeoNews_Security_Dashboard {
                 'scanning'    => __( 'Scanning your site…', 'neonews-security' ),
                 'analyzing'   => __( 'AI is analyzing threats…', 'neonews-security' ),
                 'fixing'      => __( 'Applying fix…', 'neonews-security' ),
+                'selfFixing'  => __( 'Self-fixing code issues…', 'neonews-security' ),
                 'fixAll'      => __( 'Fix all automatically', 'neonews-security' ),
                 'fixSuccess'  => __( 'Fix applied successfully.', 'neonews-security' ),
                 'fixError'    => __( 'Could not apply fix.', 'neonews-security' ),
@@ -292,7 +293,7 @@ class NeoNews_Security_Dashboard {
                 <p><?php echo esc_html( $a['detail'] ); ?></p>
                 <?php if ( ! empty( $a['fixable'] ) ) : ?>
                     <button type="button" class="button button-small nn-sec-fix-btn" data-fix-id="<?php echo esc_attr( $a['id'] ); ?>">
-                        <?php esc_html_e( 'Fix automatically', 'neonews-security' ); ?>
+                        <?php echo ( strpos( $a['id'], 'fix_code' ) === 0 ) ? esc_html__( 'Self-fix with AI', 'neonews-security' ) : esc_html__( 'Fix automatically', 'neonews-security' ); ?>
                     </button>
                 <?php else : ?>
                     <p class="nn-sec-instruction"><em><?php echo esc_html( $a['instruction'] ); ?></em></p>

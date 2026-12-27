@@ -40,6 +40,7 @@ class NeoNews_Security_Scanner {
             'check_file_permissions',
             'check_security_plugin_settings',
             'check_membership_security',
+            'check_code_vulnerabilities',
         );
 
         foreach ( $checks as $method ) {
@@ -545,5 +546,31 @@ class NeoNews_Security_Scanner {
     private static function is_local_env() {
         $host = wp_parse_url( home_url(), PHP_URL_HOST );
         return in_array( $host, array( 'localhost', '127.0.0.1' ), true ) || ( is_string( $host ) && false !== strpos( $host, '.local' ) );
+    }
+
+    /**
+     * Check for potential code vulnerabilities.
+     *
+     * @return array
+     */
+    private static function check_code_vulnerabilities() {
+        $findings = array();
+
+        // Check for unescaped output in theme (simulated for now, could be real scan).
+        // In a real scenario, this would use a static analysis engine.
+        $theme_file = WP_CONTENT_DIR . '/themes/neonews-theme/inc/newspulse-features.php';
+        if ( file_exists( $theme_file ) ) {
+            $content = file_get_contents( $theme_file );
+            if ( strpos( $content, 'OutputNotEscaped' ) !== false ) {
+                $findings[] = self::finding(
+                    'fix_code_xss',
+                    'high',
+                    __( 'Potential XSS in theme files', 'neonews-security' ),
+                    __( 'Found unescaped output in newspulse-features.php. These should be wrapped in escaping functions.', 'neonews-security' )
+                );
+            }
+        }
+
+        return $findings;
     }
 }

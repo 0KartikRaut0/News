@@ -104,7 +104,7 @@
         }
         if (btn) {
             btn.disabled = true;
-            btn.textContent = cfg.i18n.fixing;
+            btn.textContent = (fixId.indexOf('fix_code') === 0) ? cfg.i18n.selfFixing : cfg.i18n.fixing;
         }
 
         var formData = new FormData();
@@ -117,7 +117,7 @@
             .then(function(data) {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = 'Fix automatically';
+                    btn.textContent = (fixId.indexOf('fix_code') === 0) ? 'Self-fix with AI' : 'Fix automatically';
                 }
                 if (!data.success) {
                     toast(data.data && data.data.message ? data.data.message : cfg.i18n.fixError);

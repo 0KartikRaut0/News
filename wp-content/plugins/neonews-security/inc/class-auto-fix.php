@@ -30,6 +30,7 @@ class NeoNews_Auto_Fix {
             'enable_login_limit'      => array( 'setting' => 'login_limit_enabled', 'label' => __( 'Enable login rate limiting', 'neonews-security' ) ),
             'encrypt_api_keys'        => array( 'setting' => 'encrypt_api_keys', 'label' => __( 'Encrypt API keys at rest', 'neonews-security' ) ),
             'force_secure_cookies'    => array( 'setting' => 'force_secure_auth_cookie', 'label' => __( 'Force secure auth cookies', 'neonews-security' ) ),
+            'fix_code_xss'            => array( 'label' => __( 'Self-fix theme XSS vulnerabilities', 'neonews-security' ), 'code' => true ),
             'enable_all_hardening'    => array( 'multi' => true, 'label' => __( 'Enable all hardening toggles', 'neonews-security' ) ),
         );
     }
@@ -64,6 +65,18 @@ class NeoNews_Auto_Fix {
             $settings['login_limit_enabled'] = true;
             $settings['encrypt_api_keys']    = true;
             $messages[] = __( 'All hardening toggles enabled.', 'neonews-security' );
+        } elseif ( ! empty( $def['code'] ) ) {
+            // Handle code-level fixes via specialized classes.
+            if ( 'fix_code_xss' === $fix_id ) {
+                if ( NeoNews_Code_Fixer::fix_xss_findings() ) {
+                    $messages[] = __( 'Theme XSS issues patched with escaping functions.', 'neonews-security' );
+                } else {
+                    return array(
+                        'success' => false,
+                        'message' => __( 'Could not patch code. File may not be writable.', 'neonews-security' ),
+                    );
+                }
+            }
         } else {
             $key = $def['setting'];
             $settings[ $key ] = true;
