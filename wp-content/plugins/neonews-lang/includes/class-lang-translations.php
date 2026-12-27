@@ -51,11 +51,31 @@ class NeoNews_Lang_Translations {
 	public static function debug_bar() {
 		$lang = NeoNews_Lang_Switcher::current();
 		$test = self::$strings['Search'] ?? 'NOT FOUND';
-		echo '<div style="position:fixed;bottom:0;left:0;right:0;background:#1a1a2e;color:#eee;font:13px monospace;padding:8px 16px;z-index:99999;display:flex;gap:20px;">'
-			. '<span>🌐 nn_lang cookie: <b>' . esc_html( $lang ) . '</b></span>'
-			. '<span>Filter active: <b style="color:#4ade80">YES</b></span>'
-			. '<span>Test — "Search" → <b style="color:#fbbf24">' . esc_html( $test ) . '</b></span>'
-			. '<span>Strings loaded: <b>' . count( self::$strings ) . '</b></span>'
+
+		// Also test a live __() call right now — if filter works this will be translated
+		$live = __( 'Search', 'neonews' );
+
+		// Scan the page output for a sample of strings to see what's actually rendering
+		$sample_keys = array( 'Sign In', 'Sign up', 'Read more', 'By', 'Latest News', 'Breaking', 'Menu', 'Search', 'View all posts', 'Related Articles' );
+		$rows = '';
+		foreach ( $sample_keys as $k ) {
+			$expected = self::$strings[ $k ] ?? '—';
+			$actual   = __( $k, 'neonews' );
+			$ok       = ( $actual === $expected );
+			$color    = $ok ? '#4ade80' : '#f87171';
+			$rows    .= '<tr><td style="padding:2px 8px;color:#aaa">' . esc_html( $k ) . '</td>'
+				. '<td style="padding:2px 8px;color:' . $color . '">' . esc_html( $actual ) . '</td>'
+				. '<td style="padding:2px 8px;color:#666">' . ( $ok ? '✓' : '✗ expected: ' . esc_html( $expected ) ) . '</td></tr>';
+		}
+
+		echo '<div id="nn-debug" style="position:fixed;bottom:0;left:0;right:0;background:#0f0f1a;color:#eee;font:12px monospace;padding:10px 16px;z-index:99999;overflow:auto;max-height:260px;border-top:2px solid #333;">'
+			. '<div style="display:flex;gap:20px;margin-bottom:8px;font-size:13px;">'
+			. '<span>🌐 cookie: <b style="color:#fbbf24">' . esc_html( $lang ) . '</b></span>'
+			. '<span>Filter: <b style="color:#4ade80">ACTIVE</b></span>'
+			. '<span>Strings: <b>' . count( self::$strings ) . '</b></span>'
+			. '<span>__("Search") = <b style="color:' . ( $live === ( self::$strings['Search'] ?? '' ) ? '#4ade80' : '#f87171' ) . '">' . esc_html( $live ) . '</b></span>'
+			. '</div>'
+			. '<table>' . $rows . '</table>'
 			. '</div>';
 	}
 
