@@ -168,13 +168,16 @@ class NeoNews_Expiry_Admin {
 			<form method="post" id="nn-expiry-form" action="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG ) ); ?>">
 				<?php wp_nonce_field( 'nn_expiry_bulk' ); ?>
 
+				<!-- Single hidden field — JS copies the active select value here before submit -->
+				<input type="hidden" name="nn_bulk_action" id="nn-bulk-action-value" value="" />
+
 				<?php
-				// Reusable bulk bar markup — rendered top & bottom.
+				// Reusable bulk bar — both bars use class nn-bulk-select (not name).
 				$bulk_bar = function( $pos ) {
 					?>
 					<div class="tablenav <?php echo esc_attr( $pos ); ?>">
 						<div class="alignleft actions bulkactions">
-							<select name="nn_bulk_action" class="nn-bulk-select">
+							<select class="nn-bulk-select">
 								<option value=""><?php esc_html_e( '— Bulk action —', 'neonews-expiry' ); ?></option>
 								<option value="restore"><?php esc_html_e( '↩ Restore (re-publish)', 'neonews-expiry' ); ?></option>
 								<option value="delete"><?php esc_html_e( '🗑 Delete permanently', 'neonews-expiry' ); ?></option>
@@ -325,9 +328,33 @@ class NeoNews_Expiry_Admin {
 					cb.addEventListener('change', updateState);
 				});
 
-				// Validate before bulk submit.
+				var hiddenAction = document.getElementById('nn-bulk-action-value');
+				var selects      = form.querySelectorAll('.nn-bulk-select');
+
+				// Whenever any select changes, sync all selects + hidden field.
+				selects.forEach(function (sel) {
+					sel.addEventListener('change', function () {
+						hiddenAction.value = sel.value;
+						// Keep both dropdowns in sync visually.
+						selects.forEach(function (other) {
+							if ( other !== sel ) {
+								other.value = sel.value;
+							}
+						});
+					});
+				});
+
+				// Validate + copy active value into hidden field before submit.
 				form.addEventListener('submit', function (e) {
-					var action  = form.querySelector('.nn-bulk-select') ? form.querySelector('.nn-bulk-select').value : '';
+					// Find the last-changed select that has a value, or first non-empty.
+					var action = hiddenAction.value;
+					if ( ! action ) {
+						// Fallback: check if any select has a value selected right now.
+						selects.forEach(function (sel) {
+							if ( sel.value ) { action = sel.value; }
+						});
+					}
+
 					var checked = form.querySelectorAll('.nn-row-check:checked').length;
 
 					if ( ! action ) {
@@ -340,6 +367,10 @@ class NeoNews_Expiry_Admin {
 						alert('<?php echo esc_js( __( 'Please select at least one post.', 'neonews-expiry' ) ); ?>');
 						return;
 					}
+
+					// Copy final action into hidden field.
+					hiddenAction.value = action;
+
 					if ( 'delete' === action ) {
 						if ( ! confirm('<?php echo esc_js( __( 'Permanently delete the selected posts? This cannot be undone.', 'neonews-expiry' ) ); ?>') ) {
 							e.preventDefault();
