@@ -99,40 +99,49 @@ if ( $nn_show_datetime_bar || $nn_show_weather_bar || $nn_show_social_bar ) :
         <div class="nn-header-top">
 
             <?php
-            $nn_logo_height  = (int) neonews_get_setting( 'logo_height', 60 );
-            $nn_logo_tagline = neonews_get_setting( 'logo_tagline', '' );
+            $nn_logo_height        = (int)    neonews_get_setting( 'logo_height',        60 );
+            $nn_logo_name_text     = (string) neonews_get_setting( 'logo_name_text',     '' );
+            $nn_logo_name_size     = (int)    neonews_get_setting( 'logo_name_size',     24 );
+            $nn_logo_name_font     = (string) neonews_get_setting( 'logo_name_font',     'inherit' );
+            $nn_logo_name_align    = (string) neonews_get_setting( 'logo_name_align',    'left' );
+            $nn_logo_tagline_text  = (string) neonews_get_setting( 'logo_tagline_text',  '' );
+            $nn_logo_tagline_size  = (int)    neonews_get_setting( 'logo_tagline_size',  12 );
+            $nn_logo_tagline_font  = (string) neonews_get_setting( 'logo_tagline_font',  'inherit' );
+            $nn_logo_tagline_align = (string) neonews_get_setting( 'logo_tagline_align', 'left' );
+
+            $nn_has_text = ! empty( $nn_logo_name_text ) || ! empty( $nn_logo_tagline_text );
             ?>
             <div class="nn-logo nn-logo-pulse">
 
-                <?php if ( has_custom_logo() ) : ?>
-                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nn-logo-img-wrap" rel="home" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;">
+                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nn-logo-img-wrap" rel="home">
+
+                    <?php if ( has_custom_logo() ) : ?>
                     <?php
-                    // Output logo with dynamic height override.
-                    $nn_custom_logo_id  = get_theme_mod( 'custom_logo' );
-                    $nn_logo_img        = wp_get_attachment_image( $nn_custom_logo_id, 'full', false, array(
+                    $nn_custom_logo_id = get_theme_mod( 'custom_logo' );
+                    echo wp_get_attachment_image( $nn_custom_logo_id, 'full', false, array( // phpcs:ignore
                         'style'   => 'height:' . $nn_logo_height . 'px;width:auto;display:block;',
                         'loading' => 'eager',
                         'alt'     => get_bloginfo( 'name' ),
                     ) );
-                    echo $nn_logo_img; // phpcs:ignore
                     ?>
-                    <?php if ( ! empty( $nn_logo_tagline ) ) : ?>
-                    <span class="nn-logo-tagline"><?php echo esc_html( $nn_logo_tagline ); ?></span>
-                    <?php endif; ?>
-                </a>
-                <?php else : ?>
-                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nn-logo-link" rel="home">
-
+                    <?php else : ?>
                     <span class="nn-logo-mark" aria-hidden="true"><?php echo esc_html( neonews_get_setting( 'logo_mark', '✦' ) ); ?></span>
+                    <?php endif; ?>
 
+                    <?php if ( $nn_has_text ) : ?>
+                    <span class="nn-logo-text-wrap">
+                        <?php if ( ! empty( $nn_logo_name_text ) ) : ?>
+                        <span class="nn-logo-name" style="font-size:<?php echo esc_attr( $nn_logo_name_size ); ?>px;font-family:<?php echo esc_attr( $nn_logo_name_font ); ?>;text-align:<?php echo esc_attr( $nn_logo_name_align ); ?>;"><?php echo esc_html( $nn_logo_name_text ); ?></span>
+                        <?php endif; ?>
+                        <?php if ( ! empty( $nn_logo_tagline_text ) ) : ?>
+                        <span class="nn-logo-tagline" style="font-size:<?php echo esc_attr( $nn_logo_tagline_size ); ?>px;font-family:<?php echo esc_attr( $nn_logo_tagline_font ); ?>;text-align:<?php echo esc_attr( $nn_logo_tagline_align ); ?>;"><?php echo esc_html( $nn_logo_tagline_text ); ?></span>
+                        <?php endif; ?>
+                    </span>
+                    <?php elseif ( ! has_custom_logo() ) : ?>
                     <span class="nn-logo-text"><?php bloginfo( 'name' ); ?></span>
-
-                    <?php if ( ! empty( $nn_logo_tagline ) ) : ?>
-                    <span class="nn-logo-tagline"><?php echo esc_html( $nn_logo_tagline ); ?></span>
                     <?php endif; ?>
 
                 </a>
-                <?php endif; ?>
 
             </div>
 

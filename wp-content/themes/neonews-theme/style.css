@@ -264,34 +264,40 @@ ul, ol {
     display: block;
 }
 
-.nn-logo-tagline {
-    display: block;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--nn-text-secondary, #888);
-    line-height: 1.2;
-    max-width: 180px;
-    white-space: normal;
-}
-
 .nn-logo-img-wrap {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     text-decoration: none;
+    color: inherit;
 }
 
-.nn-logo-img-wrap .nn-logo-tagline {
-    color: var(--nn-text-secondary, #777);
-}
-
-.nn-logo-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+.nn-logo-img-wrap:hover {
     text-decoration: none;
+    opacity: 0.9;
+}
+
+/* Text stack beside the logo image */
+.nn-logo-text-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nn-logo-name {
+    display: block;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--nn-heading-color, #111);
+    white-space: nowrap;
+}
+
+.nn-logo-tagline {
+    display: block;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--nn-text-secondary, #777);
+    white-space: nowrap;
 }
 
 .nn-logo-text {

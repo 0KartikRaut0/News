@@ -91,11 +91,18 @@ class NeoNews_Lang_Settings {
 		// Google Translate toggle.
 		update_option( 'nn_lang_google_translate', isset( $_POST['nn_lang_google_translate'] ) ? 1 : 0 );
 
-		// Logo height & tagline — stored inside platform settings array.
+		// Logo display options — stored inside platform settings array.
 		if ( function_exists( 'neonews_get_setting' ) ) {
-			$platform                  = get_option( 'neonews_platform_settings', array() );
-			$platform['logo_height']   = max( 30, min( 150, intval( $_POST['nn_logo_height'] ?? 60 ) ) );
-			$platform['logo_tagline']  = sanitize_text_field( wp_unslash( $_POST['nn_logo_tagline'] ?? '' ) );
+			$platform = get_option( 'neonews_platform_settings', array() );
+			$platform['logo_height']            = max( 30, min( 150, intval( $_POST['nn_logo_height'] ?? 60 ) ) );
+			$platform['logo_name_text']         = sanitize_text_field( wp_unslash( $_POST['nn_logo_name_text'] ?? '' ) );
+			$platform['logo_name_size']         = max( 10, min( 80, intval( $_POST['nn_logo_name_size'] ?? 24 ) ) );
+			$platform['logo_name_font']         = sanitize_text_field( wp_unslash( $_POST['nn_logo_name_font'] ?? 'inherit' ) );
+			$platform['logo_name_align']        = in_array( $_POST['nn_logo_name_align'] ?? '', array( 'left','center','right' ), true ) ? $_POST['nn_logo_name_align'] : 'left';
+			$platform['logo_tagline_text']      = sanitize_text_field( wp_unslash( $_POST['nn_logo_tagline_text'] ?? '' ) );
+			$platform['logo_tagline_size']      = max( 8, min( 40, intval( $_POST['nn_logo_tagline_size'] ?? 12 ) ) );
+			$platform['logo_tagline_font']      = sanitize_text_field( wp_unslash( $_POST['nn_logo_tagline_font'] ?? 'inherit' ) );
+			$platform['logo_tagline_align']     = in_array( $_POST['nn_logo_tagline_align'] ?? '', array( 'left','center','right' ), true ) ? $_POST['nn_logo_tagline_align'] : 'left';
 			update_option( 'neonews_platform_settings', $platform );
 		}
 
@@ -186,22 +193,97 @@ JS;
 				<hr style="margin:16px 0;">
 
 				<?php
-				$nn_logo_height  = function_exists( 'neonews_get_setting' ) ? (int) neonews_get_setting( 'logo_height', 60 ) : 60;
-				$nn_logo_tagline = function_exists( 'neonews_get_setting' ) ? neonews_get_setting( 'logo_tagline', '' ) : '';
+				$g = function_exists( 'neonews_get_setting' ) ? 'neonews_get_setting' : function( $k, $d ) { return $d; };
+				$nn_logo_height         = (int)    $g( 'logo_height',         60 );
+				$nn_logo_name_text      = (string) $g( 'logo_name_text',      '' );
+				$nn_logo_name_size      = (int)    $g( 'logo_name_size',      24 );
+				$nn_logo_name_font      = (string) $g( 'logo_name_font',      'inherit' );
+				$nn_logo_name_align     = (string) $g( 'logo_name_align',     'left' );
+				$nn_logo_tagline_text   = (string) $g( 'logo_tagline_text',   '' );
+				$nn_logo_tagline_size   = (int)    $g( 'logo_tagline_size',   12 );
+				$nn_logo_tagline_font   = (string) $g( 'logo_tagline_font',   'inherit' );
+				$nn_logo_tagline_align  = (string) $g( 'logo_tagline_align',  'left' );
+				$nn_font_options = array(
+					'inherit'           => 'Theme default',
+					'serif'             => 'Serif',
+					'sans-serif'        => 'Sans-serif',
+					'Georgia, serif'    => 'Georgia',
+					'\'Times New Roman\', serif' => 'Times New Roman',
+					'Arial, sans-serif' => 'Arial',
+					'\'Trebuchet MS\', sans-serif' => 'Trebuchet MS',
+					'\'Courier New\', monospace'   => 'Courier New',
+					'Impact, sans-serif'           => 'Impact',
+				);
 				?>
+				<h3 style="margin:4px 0 2px;">📐 <?php esc_html_e( 'Logo Image', 'neonews-lang' ); ?></h3>
 				<table class="form-table" style="margin-bottom:0;">
 					<tr>
-						<th style="width:200px;">📐 <?php esc_html_e( 'Logo height (px)', 'neonews-lang' ); ?></th>
+						<th style="width:200px;"><?php esc_html_e( 'Logo height (px)', 'neonews-lang' ); ?></th>
 						<td>
 							<input type="number" name="nn_logo_height" value="<?php echo esc_attr( $nn_logo_height ); ?>" min="30" max="150" class="small-text" /> px
-							<p class="description"><?php esc_html_e( 'Controls how tall the logo image appears in the header. Default: 60px. Applies to all language logos.', 'neonews-lang' ); ?></p>
+							<p class="description"><?php esc_html_e( 'How tall the logo image appears in the header. Default: 60px.', 'neonews-lang' ); ?></p>
+						</td>
+					</tr>
+				</table>
+
+				<h3 style="margin:16px 0 2px;">✏️ <?php esc_html_e( 'Logo Name (line 1)', 'neonews-lang' ); ?></h3>
+				<p class="description" style="margin-bottom:8px;"><?php esc_html_e( 'Shown beside the logo image as the main site name. Leave blank to hide.', 'neonews-lang' ); ?></p>
+				<table class="form-table" style="margin-bottom:0;">
+					<tr>
+						<th style="width:200px;"><?php esc_html_e( 'Text', 'neonews-lang' ); ?></th>
+						<td><input type="text" name="nn_logo_name_text" value="<?php echo esc_attr( $nn_logo_name_text ); ?>" class="regular-text" placeholder="e.g. MyNews" /></td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Font size (px)', 'neonews-lang' ); ?></th>
+						<td><input type="number" name="nn_logo_name_size" value="<?php echo esc_attr( $nn_logo_name_size ); ?>" min="10" max="80" class="small-text" /> px</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Font', 'neonews-lang' ); ?></th>
+						<td>
+							<select name="nn_logo_name_font">
+								<?php foreach ( $nn_font_options as $val => $label ) : ?>
+								<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $nn_logo_name_font, $val ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
 						</td>
 					</tr>
 					<tr>
-						<th>✏️ <?php esc_html_e( 'Logo tagline text', 'neonews-lang' ); ?></th>
+						<th><?php esc_html_e( 'Alignment', 'neonews-lang' ); ?></th>
 						<td>
-							<input type="text" name="nn_logo_tagline" value="<?php echo esc_attr( $nn_logo_tagline ); ?>" class="regular-text" placeholder="<?php esc_attr_e( "e.g. Your City's Trusted News Source", 'neonews-lang' ); ?>" />
-							<p class="description"><?php esc_html_e( 'Displays beside the logo in the header. Leave blank to hide. Useful when your logo image has no text or tagline.', 'neonews-lang' ); ?></p>
+							<?php foreach ( array( 'left' => '⬅ Left', 'center' => '↔ Center', 'right' => '➡ Right' ) as $val => $lbl ) : ?>
+							<label style="margin-right:14px;"><input type="radio" name="nn_logo_name_align" value="<?php echo esc_attr( $val ); ?>" <?php checked( $nn_logo_name_align, $val ); ?>> <?php echo esc_html( $lbl ); ?></label>
+							<?php endforeach; ?>
+						</td>
+					</tr>
+				</table>
+
+				<h3 style="margin:16px 0 2px;">📰 <?php esc_html_e( 'Tagline / Headline (line 2)', 'neonews-lang' ); ?></h3>
+				<p class="description" style="margin-bottom:8px;"><?php esc_html_e( 'Smaller line below the name. Leave blank to hide.', 'neonews-lang' ); ?></p>
+				<table class="form-table" style="margin-bottom:0;">
+					<tr>
+						<th style="width:200px;"><?php esc_html_e( 'Text', 'neonews-lang' ); ?></th>
+						<td><input type="text" name="nn_logo_tagline_text" value="<?php echo esc_attr( $nn_logo_tagline_text ); ?>" class="regular-text" placeholder="e.g. Your City's Trusted News" /></td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Font size (px)', 'neonews-lang' ); ?></th>
+						<td><input type="number" name="nn_logo_tagline_size" value="<?php echo esc_attr( $nn_logo_tagline_size ); ?>" min="8" max="40" class="small-text" /> px</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Font', 'neonews-lang' ); ?></th>
+						<td>
+							<select name="nn_logo_tagline_font">
+								<?php foreach ( $nn_font_options as $val => $label ) : ?>
+								<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $nn_logo_tagline_font, $val ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Alignment', 'neonews-lang' ); ?></th>
+						<td>
+							<?php foreach ( array( 'left' => '⬅ Left', 'center' => '↔ Center', 'right' => '➡ Right' ) as $val => $lbl ) : ?>
+							<label style="margin-right:14px;"><input type="radio" name="nn_logo_tagline_align" value="<?php echo esc_attr( $val ); ?>" <?php checked( $nn_logo_tagline_align, $val ); ?>> <?php echo esc_html( $lbl ); ?></label>
+							<?php endforeach; ?>
 						</td>
 					</tr>
 				</table>

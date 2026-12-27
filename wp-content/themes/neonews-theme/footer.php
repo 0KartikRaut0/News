@@ -144,52 +144,40 @@ function googleTranslateElementInit() {
 	}, 'google_translate_element');
 }
 
-/* 2. Switch language — called by EN/HI/MR buttons */
-function nnGTranslate(gtCode) {
-	if (!gtCode) {
-		// Restore English: clear googtrans cookies and reload
-		var cookieNames = ['googtrans'];
-		cookieNames.forEach(function(name) {
-			document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-			document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname + ';';
-			document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.' + location.hostname + ';';
-		});
-		window.location.reload();
-		return;
-	}
-	var sel = document.querySelector('.goog-te-combo');
-	if (!sel) { setTimeout(function(){ nnGTranslate(gtCode); }, 350); return; }
-	sel.value = gtCode;
-	sel.dispatchEvent(new Event('change'));
-}
-
-/* 3. Button click handler — updates active state + triggers translation */
+/* 2. Switch language — set googtrans cookie then hard-reload so server
+      can swap the logo and Google Translate auto-applies on the fresh page */
 function nnSwitchLang(langCode, gtCode) {
-	// Save choice BEFORE reload (EN clears and reloads)
+	// Save choice so the active button is highlighted after reload
 	try { localStorage.setItem('nn_gt_lang', langCode); localStorage.setItem('nn_gt_code', gtCode); } catch(e) {}
 
-	// Update active button highlight
-	document.querySelectorAll('.nn-lang-btn').forEach(function(b) {
-		b.classList.toggle('nn-lang-active', b.getAttribute('data-lang') === langCode);
+	// Clear existing googtrans cookie on all path/domain variants first
+	['/', ''].forEach(function(path) {
+		['', location.hostname, '.' + location.hostname].forEach(function(domain) {
+			var d = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+			if (domain) d += ' domain=' + domain + ';';
+			document.cookie = d;
+		});
 	});
 
-	nnGTranslate(gtCode);
+	if (gtCode) {
+		// Set new googtrans cookie: Google Translate reads /en/<code> on page load
+		document.cookie = 'googtrans=/en/' + gtCode + '; path=/;';
+		document.cookie = 'googtrans=/en/' + gtCode + '; path=/; domain=' + location.hostname + ';';
+		document.cookie = 'googtrans=/en/' + gtCode + '; path=/; domain=.' + location.hostname + ';';
+	}
+
+	// Hard reload — server now reads the cookie to swap logo, GT auto-translates
+	window.location.reload();
 }
 
-/* 4. On every page load — restore saved language automatically */
+/* 3. On every page load — highlight the saved active language button */
 document.addEventListener('DOMContentLoaded', function() {
-	var langCode = 'en', gtCode = '';
-	try { langCode = localStorage.getItem('nn_gt_lang') || 'en'; gtCode = localStorage.getItem('nn_gt_code') || ''; } catch(e) {}
+	var langCode = 'en';
+	try { langCode = localStorage.getItem('nn_gt_lang') || 'en'; } catch(e) {}
 
-	// Highlight correct button immediately
 	document.querySelectorAll('.nn-lang-btn').forEach(function(b) {
 		b.classList.toggle('nn-lang-active', b.getAttribute('data-lang') === langCode);
 	});
-
-	// Apply translation after widget loads
-	if (langCode !== 'en' && gtCode) {
-		setTimeout(function(){ nnGTranslate(gtCode); }, 800);
-	}
 });
 </script>
 <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
