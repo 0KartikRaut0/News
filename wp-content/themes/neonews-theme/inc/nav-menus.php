@@ -258,6 +258,18 @@ function neonews_find_nav_item_by_class( $menu_id, $class ) {
 // The wp_nav_menu_objects and nav_menu_item_title filters are added by the plugin.
 
 /**
+ * When the plugin is NOT active, strip any nn-nav-exclusive items from
+ * every registered WP nav menu so they never appear on the frontend.
+ */
+if ( ! class_exists( 'NeoNews_Membership' ) ) {
+    add_filter( 'wp_nav_menu_objects', function( $items ) {
+        return array_filter( $items, function( $item ) {
+            return ! in_array( 'nn-nav-exclusive', (array) $item->classes, true );
+        } );
+    }, 5 );
+}
+
+/**
  * Fallback primary menu with Exclusive + Company dropdown.
  */
 function neonews_fallback_primary_menu_enhanced() {
@@ -266,7 +278,8 @@ function neonews_fallback_primary_menu_enhanced() {
     $home_class = is_front_page() ? ' class="current-menu-item"' : '';
     echo '<li' . $home_class . '><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Home', 'neonews' ) . '</a></li>';
 
-    if ( function_exists( 'neonews_membership_get_exclusive_page_id' ) ) {
+    // Only show Exclusive nav item when the plugin is active.
+    if ( class_exists( 'NeoNews_Membership' ) && function_exists( 'neonews_membership_get_exclusive_page_id' ) ) {
         $exclusive_id = neonews_membership_get_exclusive_page_id();
         if ( ! $exclusive_id && function_exists( 'neonews_membership_ensure_exclusive_page' ) ) {
             $exclusive_id = neonews_membership_ensure_exclusive_page();
