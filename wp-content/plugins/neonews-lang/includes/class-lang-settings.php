@@ -136,6 +136,9 @@ class NeoNews_Lang_Settings {
 			$logo_id = isset( $_POST[ 'nn_lang_logo_' . $code ] ) ? absint( $_POST[ 'nn_lang_logo_' . $code ] ) : 0;
 			update_option( 'nn_lang_logo_' . $code, $logo_id );
 
+			$footer_logo_id = isset( $_POST[ 'nn_lang_footer_logo_' . $code ] ) ? absint( $_POST[ 'nn_lang_footer_logo_' . $code ] ) : 0;
+			update_option( 'nn_lang_footer_logo_' . $code, $footer_logo_id );
+
 			$name = isset( $_POST[ 'nn_lang_site_name_' . $code ] )
 				? sanitize_text_field( wp_unslash( $_POST[ 'nn_lang_site_name_' . $code ] ) ) : '';
 			update_option( 'nn_lang_site_name_' . $code, $name );
@@ -534,11 +537,15 @@ JS;
 
 				<table class="form-table">
 				<?php foreach ( $langs as $code => $lang ) :
-					$logo_id    = (int) get_option( 'nn_lang_logo_' . $code, 0 );
-					$logo_url   = $logo_id ? wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
-					$site_name  = get_option( 'nn_lang_site_name_' . $code, '' );
-					$input_id   = 'nn_lang_logo_' . $code;
-					$preview_id = 'nn_lang_logo_preview_' . $code;
+					$logo_id           = (int) get_option( 'nn_lang_logo_' . $code, 0 );
+					$logo_url          = $logo_id ? wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
+					$footer_logo_id    = (int) get_option( 'nn_lang_footer_logo_' . $code, 0 );
+					$footer_logo_url   = $footer_logo_id ? wp_get_attachment_image_url( $footer_logo_id, 'medium' ) : '';
+					$site_name         = get_option( 'nn_lang_site_name_' . $code, '' );
+					$input_id          = 'nn_lang_logo_' . $code;
+					$preview_id        = 'nn_lang_logo_preview_' . $code;
+					$ft_input_id       = 'nn_lang_footer_logo_' . $code;
+					$ft_preview_id     = 'nn_lang_footer_logo_preview_' . $code;
 				?>
 				<tr>
 					<th style="vertical-align:top;padding-top:20px;">
@@ -546,16 +553,25 @@ JS;
 						<span style="display:block;font-size:11px;color:#aaa;"><?php echo esc_html( strtoupper( $code ) ); ?></span>
 					</th>
 					<td>
-						<div class="nn-lang-logo-field" style="margin-bottom:12px;">
-							<p style="margin:0 0 6px;font-weight:600;">Logo</p>
-							<img id="<?php echo esc_attr( $preview_id ); ?>" src="<?php echo esc_url( $logo_url ); ?>" alt="" style="max-width:220px;max-height:80px;display:<?php echo $logo_url ? 'block' : 'none'; ?>;border:1px solid #ddd;padding:4px;border-radius:4px;background:#fff;margin-bottom:6px;" />
-							<input type="hidden" id="<?php echo esc_attr( $input_id ); ?>" name="<?php echo esc_attr( $input_id ); ?>" value="<?php echo esc_attr( $logo_id ?: '' ); ?>">
-							<button type="button" class="button nn-lang-upload-btn" data-target="<?php echo esc_attr( $input_id ); ?>" data-preview="<?php echo esc_attr( $preview_id ); ?>"><?php echo $logo_id ? 'Change Logo' : 'Upload Logo'; ?></button>
-							<button type="button" class="button nn-lang-remove-btn" data-target="<?php echo esc_attr( $input_id ); ?>" data-preview="<?php echo esc_attr( $preview_id ); ?>" style="<?php echo $logo_id ? '' : 'display:none;'; ?>">Remove</button>
+						<div style="display:flex;gap:40px;flex-wrap:wrap;">
+							<div class="nn-lang-logo-field">
+								<p style="margin:0 0 6px;font-weight:600;">🏠 <?php esc_html_e( 'Header Logo', 'neonews-lang' ); ?></p>
+								<img id="<?php echo esc_attr( $preview_id ); ?>" src="<?php echo esc_url( $logo_url ); ?>" alt="" style="max-width:200px;max-height:70px;display:<?php echo $logo_url ? 'block' : 'none'; ?>;border:1px solid #ddd;padding:4px;border-radius:4px;background:#fff;margin-bottom:6px;" />
+								<input type="hidden" id="<?php echo esc_attr( $input_id ); ?>" name="<?php echo esc_attr( $input_id ); ?>" value="<?php echo esc_attr( $logo_id ?: '' ); ?>">
+								<button type="button" class="button nn-lang-upload-btn" data-target="<?php echo esc_attr( $input_id ); ?>" data-preview="<?php echo esc_attr( $preview_id ); ?>"><?php echo $logo_id ? esc_html__( 'Change Logo', 'neonews-lang' ) : esc_html__( 'Upload Logo', 'neonews-lang' ); ?></button>
+								<button type="button" class="button nn-lang-remove-btn" data-target="<?php echo esc_attr( $input_id ); ?>" data-preview="<?php echo esc_attr( $preview_id ); ?>" style="<?php echo $logo_id ? '' : 'display:none;'; ?>"><?php esc_html_e( 'Remove', 'neonews-lang' ); ?></button>
+							</div>
+							<div class="nn-lang-logo-field">
+								<p style="margin:0 0 6px;font-weight:600;">🦶 <?php esc_html_e( 'Footer Logo', 'neonews-lang' ); ?></p>
+								<img id="<?php echo esc_attr( $ft_preview_id ); ?>" src="<?php echo esc_url( $footer_logo_url ); ?>" alt="" style="max-width:200px;max-height:70px;display:<?php echo $footer_logo_url ? 'block' : 'none'; ?>;border:1px solid #ddd;padding:4px;border-radius:4px;background:#fff;margin-bottom:6px;" />
+								<input type="hidden" id="<?php echo esc_attr( $ft_input_id ); ?>" name="<?php echo esc_attr( $ft_input_id ); ?>" value="<?php echo esc_attr( $footer_logo_id ?: '' ); ?>">
+								<button type="button" class="button nn-lang-upload-btn" data-target="<?php echo esc_attr( $ft_input_id ); ?>" data-preview="<?php echo esc_attr( $ft_preview_id ); ?>"><?php echo $footer_logo_id ? esc_html__( 'Change Logo', 'neonews-lang' ) : esc_html__( 'Upload Logo', 'neonews-lang' ); ?></button>
+								<button type="button" class="button nn-lang-remove-btn" data-target="<?php echo esc_attr( $ft_input_id ); ?>" data-preview="<?php echo esc_attr( $ft_preview_id ); ?>" style="<?php echo $footer_logo_id ? '' : 'display:none;'; ?>"><?php esc_html_e( 'Remove', 'neonews-lang' ); ?></button>
+							</div>
 						</div>
-						<p style="margin:0 0 4px;font-weight:600;">Site name override <span style="font-weight:400;color:#aaa;font-size:12px;">(optional)</span></p>
+						<p style="margin:12px 0 4px;font-weight:600;"><?php esc_html_e( 'Site name override', 'neonews-lang' ); ?> <span style="font-weight:400;color:#aaa;font-size:12px;"><?php esc_html_e( '(optional)', 'neonews-lang' ); ?></span></p>
 						<input type="text" name="nn_lang_site_name_<?php echo esc_attr( $code ); ?>" value="<?php echo esc_attr( $site_name ); ?>" placeholder="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" class="regular-text">
-						<p class="description">Shown in the header when this language is active.</p>
+						<p class="description"><?php esc_html_e( 'Shown in the header when this language is active.', 'neonews-lang' ); ?></p>
 					</td>
 				</tr>
 				<?php endforeach; ?>

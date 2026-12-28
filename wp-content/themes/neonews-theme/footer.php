@@ -80,9 +80,22 @@ if ( empty( $copyright ) && ! empty( $settings['footer_copyright'] ) ) {
                     $nn_fl_has_text = ! empty( $nn_fl_name_text ) || ! empty( $nn_fl_tag_text );
                     ?>
                     <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nn-footer-logo nn-logo-img-wrap" rel="home">
-                        <?php if ( has_custom_logo() ) :
-                            $nn_fl_logo_id = get_theme_mod( 'custom_logo' );
-                            echo wp_get_attachment_image( $nn_fl_logo_id, 'full', false, array( // phpcs:ignore
+                        <?php
+                        // Per-language footer logo — reads googtrans cookie same as header.
+                        $nn_fl_lang        = 'en';
+                        if ( ! empty( $_COOKIE['googtrans'] ) ) {
+                            $nn_fl_parts = explode( '/', trim( $_COOKIE['googtrans'], '/' ) );
+                            if ( ! empty( $nn_fl_parts[1] ) ) {
+                                $nn_fl_lang = sanitize_key( $nn_fl_parts[1] );
+                            }
+                        }
+                        $nn_fl_lang_logo_id  = (int) get_option( 'nn_lang_footer_logo_' . $nn_fl_lang, 0 );
+                        // Fall back to default WP custom logo if no language-specific one is set.
+                        if ( ! $nn_fl_lang_logo_id ) {
+                            $nn_fl_lang_logo_id = (int) get_theme_mod( 'custom_logo', 0 );
+                        }
+                        if ( $nn_fl_lang_logo_id ) :
+                            echo wp_get_attachment_image( $nn_fl_lang_logo_id, 'full', false, array( // phpcs:ignore
                                 'style'   => 'height:' . $nn_fl_height . 'px;width:auto;display:block;',
                                 'loading' => 'lazy',
                                 'alt'     => get_bloginfo( 'name' ),
@@ -100,7 +113,7 @@ if ( empty( $copyright ) && ! empty( $settings['footer_copyright'] ) ) {
                             <span class="nn-logo-tagline" style="<?php echo esc_attr( $nn_fl_tag_style ); ?>"><?php echo esc_html( $nn_fl_tag_text ); ?></span>
                             <?php endif; ?>
                         </span>
-                        <?php elseif ( ! has_custom_logo() ) : ?>
+                        <?php elseif ( ! $nn_fl_lang_logo_id ) : ?>
                         <span class="nn-logo-text"><?php bloginfo( 'name' ); ?></span>
                         <?php endif; ?>
                     </a>
