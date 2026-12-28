@@ -24,6 +24,7 @@ define( 'NEONEWS_REBRAND_BACKUP_OPTION', 'neonews_rebrand_file_backups' );
 require_once NEONEWS_REBRAND_DIR . 'inc/class-rebrand-settings.php';
 require_once NEONEWS_REBRAND_DIR . 'inc/class-rebrand-filters.php';
 require_once NEONEWS_REBRAND_DIR . 'inc/class-rebrand-file-writer.php';
+require_once NEONEWS_REBRAND_DIR . 'inc/class-rebrand-theme-screenshot.php';
 
 if ( is_admin() ) {
 	require_once NEONEWS_REBRAND_DIR . 'admin/class-rebrand-admin.php';

@@ -26,6 +26,7 @@ class NeoNews_Rebrand_Admin {
 		add_action( 'admin_post_neonews_rebrand_write_headers', array( __CLASS__, 'handle_write_headers' ) );
 		add_action( 'admin_post_neonews_rebrand_restore', array( __CLASS__, 'handle_restore' ) );
 		add_action( 'admin_post_neonews_rebrand_export', array( __CLASS__, 'handle_export' ) );
+		add_action( 'admin_post_neonews_rebrand_apply_screenshot', array( __CLASS__, 'handle_apply_screenshot' ) );
 	}
 
 	/**
@@ -79,6 +80,24 @@ class NeoNews_Rebrand_Admin {
 			NEONEWS_REBRAND_URL . 'admin/css/admin.css',
 			array(),
 			NEONEWS_REBRAND_VERSION
+		);
+
+		wp_enqueue_media();
+		wp_enqueue_script(
+			'neonews-rebrand-admin',
+			NEONEWS_REBRAND_URL . 'admin/js/admin.js',
+			array( 'jquery' ),
+			NEONEWS_REBRAND_VERSION,
+			true
+		);
+		wp_localize_script(
+			'neonews-rebrand-admin',
+			'nnRebrandAdmin',
+			array(
+				'title'       => __( 'Select theme thumbnail', 'neonews-rebrand' ),
+				'button'      => __( 'Use this image', 'neonews-rebrand' ),
+				'placeholder' => __( 'No thumbnail selected', 'neonews-rebrand' ),
+			)
 		);
 	}
 
@@ -143,7 +162,35 @@ class NeoNews_Rebrand_Admin {
 		}
 
 		NeoNews_Rebrand_Settings::save( $input );
-		self::redirect_notice( 'success', __( 'Rebrand settings saved.', 'neonews-rebrand' ) );
+
+		$msg = __( 'Rebrand settings saved.', 'neonews-rebrand' );
+		if ( ! empty( $input['theme_screenshot_to_disk'] ) && ! empty( $input['theme_screenshot_id'] ) ) {
+			$result = NeoNews_Rebrand_Theme_Screenshot::apply_to_theme( absint( $input['theme_screenshot_id'] ) );
+			if ( ! empty( $result['success'] ) ) {
+				$msg .= ' ' . $result['message'];
+			} else {
+				self::redirect_notice( 'error', $msg . ' ' . ( $result['message'] ?? '' ) );
+			}
+		}
+
+		self::redirect_notice( 'success', $msg );
+	}
+
+	/**
+	 * Apply screenshot only (without full settings save).
+	 */
+	public static function handle_apply_screenshot() {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'neonews_rebrand_apply_screenshot' ) ) {
+			wp_die( esc_html__( 'Unauthorized', 'neonews-rebrand' ) );
+		}
+
+		$settings = NeoNews_Rebrand_Settings::get();
+		$result   = NeoNews_Rebrand_Theme_Screenshot::apply_to_theme( (int) ( $settings['theme_screenshot_id'] ?? 0 ) );
+
+		if ( empty( $result['success'] ) ) {
+			self::redirect_notice( 'error', $result['message'] ?? __( 'Failed.', 'neonews-rebrand' ) );
+		}
+		self::redirect_notice( 'success', $result['message'] );
 	}
 
 	/**
@@ -320,6 +367,43 @@ class NeoNews_Rebrand_Admin {
 							<th><label for="nn-rebrand-theme-desc"><?php esc_html_e( 'Theme description', 'neonews-rebrand' ); ?></label></th>
 							<td><textarea class="large-text" rows="3" id="nn-rebrand-theme-desc" name="neonews_rebrand[theme_description]"><?php echo esc_textarea( $settings['theme_description'] ); ?></textarea></td>
 						</tr>
+						<tr>
+							<th><?php esc_html_e( 'Theme thumbnail', 'neonews-rebrand' ); ?></th>
+							<td>
+								<?php
+								$shot_id  = absint( $settings['theme_screenshot_id'] ?? 0 );
+								$preview  = NeoNews_Rebrand_Theme_Screenshot::get_display_screenshot_url( $settings );
+								?>
+								<div class="nn-rebrand-screenshot-wrap">
+									<div class="nn-rebrand-screenshot-preview" id="nn-rebrand-screenshot-preview">
+										<?php if ( $preview ) : ?>
+											<img src="<?php echo esc_url( $preview ); ?>" alt="" />
+										<?php else : ?>
+											<span class="nn-rebrand-screenshot-placeholder"><?php esc_html_e( 'No thumbnail selected', 'neonews-rebrand' ); ?></span>
+										<?php endif; ?>
+									</div>
+									<input type="hidden" name="neonews_rebrand[theme_screenshot_id]" id="nn-rebrand-screenshot-id" value="<?php echo esc_attr( $shot_id ); ?>" />
+									<p>
+										<button type="button" class="button" id="nn-rebrand-screenshot-select"><?php esc_html_e( 'Upload / select image', 'neonews-rebrand' ); ?></button>
+										<button type="button" class="button" id="nn-rebrand-screenshot-remove" <?php disabled( ! $shot_id && ! $preview ); ?>><?php esc_html_e( 'Remove', 'neonews-rebrand' ); ?></button>
+									</p>
+									<label>
+										<input type="checkbox" name="neonews_rebrand[theme_screenshot_to_disk]" value="1" <?php checked( ! empty( $settings['theme_screenshot_to_disk'] ) ); ?> />
+										<?php esc_html_e( 'When saving, also write screenshot.* into the theme folder (permanent)', 'neonews-rebrand' ); ?>
+									</label>
+									<p class="description">
+										<?php
+										printf(
+											/* translators: 1: theme folder, 2: recommended size */
+											esc_html__( 'Shown in Appearance → Themes when display filters are enabled, or after you write screenshot.* to the theme folder. Recommended %2$s. Theme folder: %1$s', 'neonews-rebrand' ),
+											esc_html( basename( NeoNews_Rebrand_Theme_Screenshot::theme_dir() ) ),
+											'1200×900 px'
+										);
+										?>
+									</p>
+								</div>
+							</td>
+						</tr>
 					</table>
 				</div>
 
@@ -362,6 +446,18 @@ class NeoNews_Rebrand_Admin {
 
 				<?php submit_button( __( 'Save rebrand settings', 'neonews-rebrand' ) ); ?>
 			</form>
+
+			<?php if ( ! empty( $settings['theme_screenshot_id'] ) ) : ?>
+			<div class="nn-rebrand-card">
+				<h2><?php esc_html_e( 'Apply theme thumbnail', 'neonews-rebrand' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Copy the selected image to the theme folder as screenshot.png (or matching type) without changing other settings.', 'neonews-rebrand' ); ?></p>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<?php wp_nonce_field( 'neonews_rebrand_apply_screenshot' ); ?>
+					<input type="hidden" name="action" value="neonews_rebrand_apply_screenshot" />
+					<?php submit_button( __( 'Apply thumbnail to theme folder', 'neonews-rebrand' ), 'secondary', 'submit', false ); ?>
+				</form>
+			</div>
+			<?php endif; ?>
 
 			<div class="nn-rebrand-card nn-rebrand-danger">
 				<h2><?php esc_html_e( 'Write headers to disk', 'neonews-rebrand' ); ?></h2>

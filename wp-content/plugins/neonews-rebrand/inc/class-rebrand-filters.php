@@ -150,6 +150,11 @@ class NeoNews_Rebrand_Filters {
 					esc_html( ! empty( $s['author_name'] ) ? $s['author_name'] : $theme['author'] ?? '' )
 				);
 			}
+
+			$shot_url = NeoNews_Rebrand_Theme_Screenshot::get_display_screenshot_url( $s );
+			if ( $shot_url && in_array( $slug, array( get_stylesheet(), get_template() ), true ) ) {
+				$theme['screenshot'] = array( $shot_url );
+			}
 		}
 		unset( $theme );
 

@@ -33,6 +33,8 @@ class NeoNews_Rebrand_Settings {
 			'product_to'               => '',
 			'theme_name'               => '',
 			'theme_description'        => '',
+			'theme_screenshot_id'      => 0,
+			'theme_screenshot_to_disk' => false,
 			'plugin_overrides'         => array(),
 			'replace_in_admin_ui'      => true,
 			'replace_on_frontend'      => false,
@@ -80,6 +82,8 @@ class NeoNews_Rebrand_Settings {
 		$clean['product_to']        = sanitize_text_field( $clean['product_to'] ?? '' );
 		$clean['theme_name']        = sanitize_text_field( $clean['theme_name'] ?? '' );
 		$clean['theme_description'] = sanitize_textarea_field( $clean['theme_description'] ?? '' );
+		$clean['theme_screenshot_id'] = absint( $settings['theme_screenshot_id'] ?? 0 );
+		$clean['theme_screenshot_to_disk'] = ! empty( $settings['theme_screenshot_to_disk'] );
 
 		$overrides = array();
 		if ( ! empty( $clean['plugin_overrides'] ) && is_array( $clean['plugin_overrides'] ) ) {
